@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Шпигун</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="locations.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #fff);
+    --text: var(--tg-theme-text-color, #111);
+    --hint: var(--tg-theme-hint-color, #777);
+    --btn: var(--tg-theme-button-color, #2481cc);
+    --btn-text: var(--tg-theme-button-text-color, #fff);
+    --card: var(--tg-theme-secondary-bg-color, #f1f1f1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.4 -apple-system, system-ui, sans-serif; }
+  main { min-height: 100vh; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px; max-width: 480px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 24px; }
+  .hint { color: var(--hint); font-size: 14px; }
+  .row { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 12px; font-size: 17px; border-radius: 10px; border: 1px solid var(--hint); background: var(--bg); color: var(--text); }
+  button { padding: 14px; font-size: 17px; border: 0; border-radius: 12px; background: var(--btn); color: var(--btn-text); }
+  button.sec { background: var(--card); color: var(--text); }
+  button:disabled { opacity: .4; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--card); padding: 8px 12px; border-radius: 20px; }
+  .chip b { margin-left: 8px; color: var(--hint); font-weight: normal; }
+  .card { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; background: var(--card); border-radius: 20px; padding: 24px; min-height: 55vh; }
+  .card .big { font-size: 30px; font-weight: 700; }
+  .card.pic, .card.pic .name { color: #fff; }
+  .card.pic .name { opacity: .85; }
+  .card .emoji { font-size: 84px; line-height: 1.1; }
+  .card .name { font-size: 20px; color: var(--hint); }
+  .list { white-space: pre-line; background: var(--card); border-radius: 12px; padding: 14px; }
+  .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const rand = (n) => Math.floor(Math.random() * n);
+const el = (html) => { app.innerHTML = html; return app; };
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = (sel) => app.querySelector(sel);
+
+let names = [];
+try { names = JSON.parse(localStorage.getItem("spy-names")) || []; } catch (e) {}
+let game = null; // { loc, spy, i }
+
+function save() { try { localStorage.setItem("spy-names", JSON.stringify(names)); } catch (e) {} }
+
+function setup() {
+  el(`
+    <h1>🕵️ Шпигун</h1>
+    <div class="hint">Додай гравців (мінімум 3)</div>
+    <div class="row"><input id="n" placeholder="Імʼя" maxlength="20" autocomplete="off"><button id="add">+</button></div>
+    <div class="chips">${names.map((n, i) => `<span class="chip">${esc(n)}<b data-i="${i}">✕</b></span>`).join("")}</div>
+    <div class="spacer"></div>
+    <button class="sec" id="locs">📜 Локації</button>
+    <button id="go" ${names.length < 3 ? "disabled" : ""}>Почати гру</button>`);
+  const input = $("#n");
+  const add = () => {
+    const v = input.value.trim();
+    if (v && !names.some((n) => n.toLowerCase() === v.toLowerCase()) && names.length < 20) { names.push(v); save(); }
+    setup(); $("#n").focus();
+  };
+  $("#add").onclick = add;
+  input.onkeydown = (e) => { if (e.key === "Enter") add(); };
+  app.querySelectorAll(".chip b").forEach((b) => b.onclick = () => { names.splice(+b.dataset.i, 1); save(); setup(); });
+  $("#locs").onclick = () => locations(setup);
+  $("#go").onclick = start;
+}
+
+function locations(back) {
+  el(`<h1>📜 Локації</h1><div class="list">${LOCATIONS.map((l) => l.emoji.slice(0, 2) + " " + l.name).join("\n")}</div><button id="back">Назад</button>`);
+  $("#back").onclick = back;
+}
+
+function start() {
+  game = { loc: rand(LOCATIONS.length), spy: rand(names.length), i: 0 };
+  closed();
+}
+
+function closed() {
+  el(`<div class="card"><div class="name">Передай телефон</div><div class="big">${esc(names[game.i])}</div></div>
+      <button id="open">👁 Розгорнути</button>`);
+  $("#open").onclick = open;
+}
+
+function open() {
+  const spy = game.i === game.spy;
+  const loc = LOCATIONS[game.loc];
+  const bg = spy ? "linear-gradient(160deg,#232526,#414345)" : `linear-gradient(160deg,${loc.c1},${loc.c2})`;
+  el(`<div class="card pic" style="background:${bg}"><div class="name">${esc(names[game.i])}</div>
+      <div class="emoji">${spy ? "🕵️" : loc.emoji}</div>
+      <div class="big">${spy ? "Ти шпигун!" : esc(loc.name)}</div></div>
+      <button id="hide">🙈 Сховати і передати далі</button>`);
+  $("#hide").onclick = () => { game.i++; game.i < names.length ? closed() : done(); };
+}
+
+function done(revealed) {
+  el(`<div class="card">${revealed
+      ? `<div class="big">🕵️ ${esc(names[game.spy])}</div><div class="name">шпигун</div><div class="emoji">${LOCATIONS[game.loc].emoji}</div><div class="big">${esc(LOCATIONS[game.loc].name)}</div>`
+      : `<div class="big">🎲 Гра йде</div><div class="name">Коли будете готові — розкрийте</div>`}</div>
+      ${revealed ? "" : '<button id="rev">🔎 Розкрити</button>'}
+      <button class="sec" id="locs">📜 Локації</button>
+      <button class="${revealed ? "" : "sec"}" id="again">🔄 Нова гра</button>
+      <button class="sec" id="players">Змінити гравців</button>`);
+  if (!revealed) {
+    const rev = $("#rev");
+    rev.onclick = () => {
+      if (rev.dataset.sure) return done(true);
+      rev.dataset.sure = 1; rev.textContent = "Точно розкрити?";
+    };
+  }
+  $("#locs").onclick = () => locations(() => done(revealed));
+  $("#again").onclick = start;
+  $("#players").onclick = setup;
+}
+
+setup();
+</script>
+</body>
+</html>
