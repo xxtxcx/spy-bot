@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Квартети</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #fff);
+    --text: var(--tg-theme-text-color, #111);
+    --hint: var(--tg-theme-hint-color, #777);
+    --btn: var(--tg-theme-button-color, #2481cc);
+    --btn-text: var(--tg-theme-button-text-color, #fff);
+    --card: var(--tg-theme-secondary-bg-color, #f1f1f1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.4 -apple-system, system-ui, sans-serif; }
+  main { min-height: 100vh; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 14px; max-width: 480px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 24px; }
+  h2 { margin: 6px 0 0; font-size: 15px; color: var(--hint); font-weight: 600; }
+  .hint { color: var(--hint); font-size: 14px; }
+  .row { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 12px; font-size: 17px; border-radius: 10px; border: 1px solid var(--hint); background: var(--bg); color: var(--text); }
+  button { padding: 14px; font-size: 17px; border: 0; border-radius: 12px; background: var(--btn); color: var(--btn-text); }
+  button.sec { background: var(--card); color: var(--text); }
+  button:disabled { opacity: .4; }
+  .spacer { flex: 1; }
+  .code { font-size: 48px; font-weight: 800; letter-spacing: 8px; text-align: center; background: var(--card); border-radius: 16px; padding: 16px; }
+  .plist { display: flex; flex-direction: column; gap: 6px; }
+  .pl { display: flex; justify-content: space-between; background: var(--card); border-radius: 10px; padding: 10px 12px; }
+  .pl.me { outline: 2px solid var(--btn); }
+  .pl span { color: var(--hint); }
+  .group { background: var(--card); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .group .members { font-size: 13px; color: var(--hint); }
+  .group .members b { color: var(--text); }
+  .cards { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qc { flex: 1 1 40%; background: var(--bg); border-radius: 12px; padding: 12px; text-align: center; border: 1px solid var(--hint); }
+  .qc .em { font-size: 30px; }
+  .qc .nm { font-weight: 700; }
+  .log { font-size: 14px; color: var(--hint); display: flex; flex-direction: column; gap: 2px; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; }
+  .sheet { background: var(--bg); width: 100%; max-width: 480px; margin: 0 auto; border-radius: 20px 20px 0 0; padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 10px; }
+  .err { color: #d33; font-size: 14px; min-height: 1em; }
+  a.back { color: var(--hint); text-decoration: none; font-size: 15px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="sheet"></div>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = (sel) => app.querySelector(sel);
+const store = (k, v) => {
+  try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {}
+  return null;
+};
+
+let pid = store("q-pid");
+if (!pid) { pid = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now()); store("q-pid", pid); }
+let code = store("q-code") || "";
+let view = null;
+let lastRendered = "";
+let busy = false;
+
+async function api(body) {
+  const res = await fetch("/api/quartets", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pid, code, ...body }),
+  });
+  const json = await res.json().catch(() => ({ error: "Немає звʼязку" }));
+  if (!res.ok) throw new Error(json.error || "Помилка");
+  return json.view;
+}
+
+function setCode(c) { code = c || ""; store("q-code", code || null); }
+
+function leave() { setCode(""); view = null; lastRendered = ""; closeSheet(); home(); }
+
+// ---------- екрани ----------
+function home(error) {
+  lastRendered = "";
+  const saved = store("q-name") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || "";
+  app.innerHTML = `
+    <a class="back" href="/">← Меню</a>
+    <h1>🃏 Квартети</h1>
+    <div class="hint">Збери якнайбільше наборів по 4 картки. Картки передаєте через застосунок, а питаєте одне в одного голосом.</div>
+    <input id="name" placeholder="Твоє імʼя" maxlength="20" value="${esc(saved)}" autocomplete="off">
+    <button id="create">Створити кімнату</button>
+    <div class="hint" style="text-align:center">або</div>
+    <div class="row"><input id="code" placeholder="Код кімнати" maxlength="4" autocapitalize="characters" autocomplete="off"><button id="join">Увійти</button></div>
+    <div class="err" id="err">${error ? esc(error) : ""}</div>`;
+  const name = () => { const n = $("#name").value.trim(); if (!n) throw new Error("Введи імʼя"); store("q-name", n); return n; };
+  const run = async (fn) => {
+    try { $("#err").textContent = ""; view = await fn(); setCode(view.code); tick(true); } catch (e) { $("#err").textContent = e.message; }
+  };
+  $("#create").onclick = () => run(() => api({ action: "create", name: name() }));
+  $("#join").onclick = () => run(() => { const c = $("#code").value.trim().toUpperCase(); if (c.length !== 4) throw new Error("Код з 4 літер"); code = c; return api({ action: "join", name: name() }); });
+}
+
+function lobby(v) {
+  app.innerHTML = `
+    <h1>🃏 Кімната</h1>
+    <div class="hint">Скажи цей код друзям:</div>
+    <div class="code">${esc(v.code)}</div>
+    <h2>Гравці (${v.players.length})</h2>
+    <div class="plist">${v.players.map((p) => `<div class="pl ${p.i === v.me ? "me" : ""}">${esc(p.name)}</div>`).join("")}</div>
+    <div class="spacer"></div>
+    <div class="err" id="err"></div>
+    ${v.host
+      ? `<button id="start" ${v.players.length < 3 ? "disabled" : ""}>${v.players.length < 3 ? "Потрібно мінімум 3 гравці" : "Роздати картки"}</button>`
+      : `<div class="hint" style="text-align:center">Чекаємо, поки хост роздасть картки…</div>`}
+    <button class="sec" id="leave">Вийти</button>`;
+  $("#leave").onclick = leave;
+  if (v.host) $("#start").onclick = () => act({ action: "start" });
+}
+
+function game(v) {
+  const groups = [];
+  for (const c of v.hand) {
+    let g = groups[groups.length - 1];
+    if (!g || g.set !== c.set) groups.push((g = { set: c.set, emoji: c.emoji, members: c.members, cards: [] }));
+    g.cards.push(c);
+  }
+  const mine = v.players[v.me].sets;
+  app.innerHTML = `
+    <div class="plist">${v.players.map((p) => `<div class="pl ${p.i === v.me ? "me" : ""}"><b>${esc(p.name)}</b><span>🃏 ${p.count} · 🏆 ${p.sets.length}</span></div>`).join("")}</div>
+    <h2>Мої картки</h2>
+    ${groups.length ? groups.map((g) => `
+      <div class="group">
+        <div><b>${g.emoji} ${esc(g.set)}</b></div>
+        <div class="members">${g.members.map((m) => g.cards.some((c) => c.name === m) ? `<b>${esc(m)}</b>` : esc(m)).join(" · ")}</div>
+        <div class="cards">${g.cards.map((c) => `<div class="qc" data-id="${c.id}"><div class="em">${c.emoji}</div><div class="nm">${esc(c.name)}</div></div>`).join("")}</div>
+      </div>`).join("") : '<div class="hint">У тебе немає карток. Чекай, поки тобі щось передадуть.</div>'}
+    ${mine.length ? `<h2>Мої квартети</h2><div>${mine.map((s) => `${s.emoji} ${esc(s.name)}`).join("<br>")}</div>` : ""}
+    ${v.log.length ? `<h2>Останні події</h2><div class="log">${v.log.map((l) => `<div>${esc(l)}</div>`).join("")}</div>` : ""}
+    <div class="hint">Торкнись картки, щоб передати її гравцеві, який вгадав.</div>
+    <button class="sec" id="leave">Вийти з гри</button>`;
+  $("#leave").onclick = () => confirm("Вийти з гри? Твої картки залишаться в кімнаті.") && leave();
+  app.querySelectorAll(".qc").forEach((el) => el.onclick = () => pick(v, +el.dataset.id));
+}
+
+function finished(v) {
+  const sorted = v.players.slice().sort((a, b) => b.sets.length - a.sets.length);
+  app.innerHTML = `
+    <h1>🏆 ${v.winners.length > 1 ? "Перемогли" : "Переміг"}: ${esc(v.winners.join(", "))}</h1>
+    <div class="plist">${sorted.map((p) => `<div class="pl ${p.i === v.me ? "me" : ""}"><b>${esc(p.name)}</b><span>🏆 ${p.sets.length}</span></div>`).join("")}</div>
+    <div class="spacer"></div>
+    ${v.host ? '<button id="again">Нова гра</button>' : '<div class="hint" style="text-align:center">Хост може почати нову гру</div>'}
+    <button class="sec" id="leave">Вийти</button>`;
+  $("#leave").onclick = leave;
+  if (v.host) $("#again").onclick = () => act({ action: "restart" });
+}
+
+// ---------- передача картки ----------
+function closeSheet() { sheet.innerHTML = ""; }
+
+function pick(v, cardId) {
+  const card = v.hand.find((c) => c.id === cardId);
+  if (!card) return;
+  sheet.innerHTML = `<div class="sheet-bg" id="bg"><div class="sheet">
+    <b>Передати «${esc(card.name)}» кому?</b>
+    ${v.players.filter((p) => p.i !== v.me).map((p) => `<button data-to="${p.i}">${esc(p.name)}</button>`).join("")}
+    <button class="sec" id="cancel">Скасувати</button></div></div>`;
+  sheet.querySelector("#cancel").onclick = closeSheet;
+  sheet.querySelector("#bg").onclick = (e) => { if (e.target.id === "bg") closeSheet(); };
+  sheet.querySelectorAll("[data-to]").forEach((b) => b.onclick = () => { closeSheet(); act({ action: "give", card: cardId, to: +b.dataset.to }); });
+}
+
+// ---------- оновлення ----------
+function render() {
+  const key = JSON.stringify(view);
+  if (key === lastRendered) return;
+  lastRendered = key;
+  if (view.status === "lobby") lobby(view);
+  else if (view.status === "done") finished(view);
+  else game(view);
+}
+
+async function act(body) {
+  if (busy) return;
+  busy = true;
+  try { view = await api(body); render(); } catch (e) { const err = $("#err"); err ? (err.textContent = e.message) : alert(e.message); }
+  busy = false;
+}
+
+async function tick(force) {
+  if (!code || busy) return;
+  if (!force && sheet.innerHTML) return; // не перемальовуємо, поки відкрите меню передачі
+  try { view = await api({ action: "state" }); render(); }
+  catch (e) { if (/не знайдено|немає в цій/i.test(e.message)) { setCode(""); home(e.message); } }
+}
+
+setInterval(tick, 2000);
+document.addEventListener("visibilitychange", () => !document.hidden && tick());
+home();
+if (code) tick(true);
+</script>
+</body>
+</html>

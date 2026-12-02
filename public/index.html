@@ -36,6 +36,7 @@
   .card .name { font-size: 20px; color: var(--hint); }
   .list { white-space: pre-line; background: var(--card); border-radius: 12px; padding: 14px; }
   .spacer { flex: 1; }
+  a.back { color: var(--hint); text-decoration: none; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -55,8 +56,18 @@ let game = null; // { loc, spy, i }
 
 function save() { try { localStorage.setItem("spy-names", JSON.stringify(names)); } catch (e) {} }
 
+function home() {
+  el(`
+    <h1>🎲 Ігри</h1>
+    <button id="g-spy">🕵️ Шпигун</button>
+    <button id="g-q">🃏 Квартети</button>`);
+  $("#g-spy").onclick = setup;
+  $("#g-q").onclick = () => { location.href = "quartets.html"; };
+}
+
 function setup() {
   el(`
+    <a class="back" href="#" id="menu">← Меню</a>
     <h1>🕵️ Шпигун</h1>
     <div class="hint">Додай гравців (мінімум 3)</div>
     <div class="row"><input id="n" placeholder="Імʼя" maxlength="20" autocomplete="off"><button id="add">+</button></div>
@@ -64,6 +75,7 @@ function setup() {
     <div class="spacer"></div>
     <button class="sec" id="locs">📜 Локації</button>
     <button id="go" ${names.length < 3 ? "disabled" : ""}>Почати гру</button>`);
+  $("#menu").onclick = (e) => { e.preventDefault(); home(); };
   const input = $("#n");
   const add = () => {
     const v = input.value.trim();
@@ -124,7 +136,7 @@ function done(revealed) {
   $("#players").onclick = setup;
 }
 
-setup();
+home();
 </script>
 </body>
 </html>
