@@ -106,9 +106,14 @@ const store = (k, v) => {
 const haptic = (type, kind) => { try { tg && tg.HapticFeedback && tg.HapticFeedback[type](kind); } catch (e) {} };
 const hash = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 
-let pid = store("q-pid");
-if (!pid) { pid = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now(); store("q-pid", pid); }
-let code = store("q-code") || "";
+// ?deck=general — друга гра («все на світі», окремий бот). Для неї окремі збережені дані.
+const DECK = new URLSearchParams(location.search).get("deck") === "general" ? "general" : "bible";
+const NS = DECK === "general" ? "qg-" : "q-";
+if (DECK === "general") document.title = "Квартети: все на світі";
+
+let pid = store(NS + "pid");
+if (!pid) { pid = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now(); store(NS + "pid", pid); }
+let code = store(NS + "code") || "";
 let view = null;
 let lastRendered = "";
 let busy = false;
@@ -119,14 +124,14 @@ async function api(body) {
   const res = await fetch("/api/quartets", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ pid, code, photo: tgUser.photo_url || "", ...body }),
+    body: JSON.stringify({ pid, code, deck: DECK, photo: tgUser.photo_url || "", ...body }),
   });
   const json = await res.json().catch(() => ({ error: "Немає звʼязку" }));
   if (!res.ok) throw new Error(json.error || "Помилка");
   return json.view;
 }
 
-function setCode(c) { code = c || ""; store("q-code", code || null); }
+function setCode(c) { code = c || ""; store(NS + "code", code || null); }
 function leave() { setCode(""); view = null; lastRendered = ""; selected = null; closeSheet(); home(); }
 
 function avatar(p, size) {
@@ -139,17 +144,17 @@ function avatar(p, size) {
 function home(error) {
   lastRendered = "";
   app.className = "";
-  const saved = store("q-name") || tgUser.first_name || "";
+  const saved = store(NS + "name") || tgUser.first_name || "";
   app.innerHTML = `
-    <a class="back" href="/">← Меню</a>
+    ${DECK === "general" ? "" : '<a class="back" href="/">← Меню</a>'}
     <h1>🃏 Квартети</h1>
-    <div class="hint">Збери якнайбільше наборів по 4 картки. Питаєте одне в одного голосом, а картки передаєте тут.</div>
+    <div class="hint">${DECK === "general" ? "Квартети з усього на світі: " : ""}Збери якнайбільше наборів по 4 картки. Питаєте одне в одного голосом, а картки передаєте тут.</div>
     <input id="name" placeholder="Твоє імʼя" maxlength="20" value="${esc(saved)}" autocomplete="off">
     <button id="create">Створити кімнату</button>
     <div class="hint" style="text-align:center">або</div>
     <div class="row"><input id="code" placeholder="Код кімнати" maxlength="4" autocapitalize="characters" autocomplete="off"><button id="join">Увійти</button></div>
     <div class="err" id="err">${error ? esc(error) : ""}</div>`;
-  const name = () => { const n = $("#name").value.trim(); if (!n) throw new Error("Введи імʼя"); store("q-name", n); return n; };
+  const name = () => { const n = $("#name").value.trim(); if (!n) throw new Error("Введи імʼя"); store(NS + "name", n); return n; };
   const run = async (fn) => {
     try { $("#err").textContent = ""; view = await fn(); setCode(view.code); tick(true); } catch (e) { $("#err").textContent = e.message; }
   };
@@ -195,7 +200,7 @@ function finished(v) {
 }
 
 // ---------- порядок карток у руці (зберігається в телефоні) ----------
-const orderKey = () => `q-order-${code}`;
+const orderKey = () => `${NS}order-${code}`;
 function loadOrder() { try { return JSON.parse(store(orderKey())) || []; } catch (e) { return []; } }
 function saveOrder(ids) { store(orderKey(), JSON.stringify(ids)); }
 

@@ -27,7 +27,7 @@ const save = (room) => redis("SET", key(room.code), JSON.stringify(room), "EX", 
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  const { action, pid, name, photo } = req.body || {};
+  const { action, pid, name, photo, deck } = req.body || {};
   const code = String(req.body?.code || "").trim().toUpperCase();
   try {
     if (!pid) throw new Error("Немає pid");
@@ -36,10 +36,11 @@ module.exports = async (req, res) => {
     if (action === "create") {
       let c;
       do { c = Q.newCode(); } while (await redis("EXISTS", key(c)));
-      room = Q.createRoom(c, name, pid, photo);
+      room = Q.createRoom(c, name, pid, photo, deck);
       await save(room);
     } else {
       room = await load(code);
+      if (Q.deckName(room) !== (deck || "bible")) throw new Error("Ця кімната з іншої гри");
       if (action === "join") Q.join(room, name, pid, photo);
       else if (action === "options") Q.setOption(room, pid, req.body.showSets);
       else if (action === "start") Q.start(room, pid);
