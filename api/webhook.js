@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
       await tg("sendMessage", {
         chat_id: msg.chat.id,
         text: "🕵️ Шпигун: біблійні локації",
-        reply_markup: { inline_keyboard: [[{ text: "Грати", web_app: { url: APP_URL } }]] },
+        reply_markup: { inline_keyboard: [[{ text: "Грати", web_app: { url: APP_URL } }], [{ text: "🎄 Станції (ведучий)", web_app: { url: APP_URL + "stations/control.html" } }]] },
       });
     }
   } catch (e) {

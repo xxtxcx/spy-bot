@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Станції · ведучий</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#16151a;--card:#221f2e;--card2:#2b2740;--line:rgba(165,139,255,.28);--violet:#6c3bff;--hi:#a58bff;--lilac:#c9bcff;--ok:#3ddc97;--warn:#ffb12e;--bad:#ff5d73}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{background:var(--bg);color:#fff;font:16px/1.35 -apple-system,"Avenir Next",system-ui,sans-serif}
+body{padding-bottom:84px}
+main{max-width:520px;margin:0 auto;padding:14px 14px 20px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--lilac);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.row{display:flex;gap:8px;align-items:center}
+.sp{flex:1}
+button{font:inherit;color:#fff;border:0;border-radius:14px;background:var(--card2);padding:12px 14px;font-weight:700;cursor:pointer}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.35}
+button.pri{background:var(--violet);box-shadow:0 4px 0 #4a22c9}
+button.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #4a22c9}
+button.on{background:#fff;color:#16151a}
+button.ok{background:var(--ok);color:#10281c}
+.big{font-size:20px;padding:16px;width:100%}
+.timer{font-size:68px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.timer.warn{color:var(--warn)}.timer.alert{color:var(--bad)}
+.pills{display:flex;gap:6px}.pills button{flex:1;padding:10px 0}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:11px 4px;font-size:14px}
+.ball{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#16151a;font-size:18px;box-shadow:0 0 0 2px #fff}
+.ball.s{width:26px;height:26px;font-size:14px}
+.match{display:flex;flex-direction:column;gap:10px}
+.mh{display:flex;align-items:center;gap:8px;font-weight:800}
+.mh svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.tm{display:flex;align-items:center;gap:8px;min-width:0}
+.tm span.n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.res button{padding:10px 4px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.res button.sel{background:var(--ok);color:#10281c}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(22,21,26,.96);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;backdrop-filter:blur(10px)}
+nav button{flex:1;background:none;font-size:12px;padding:8px 2px;color:var(--lilac);display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:#fff;background:var(--card2)}
+.page{display:none;flex-direction:column;gap:12px}.page.on{display:flex}
+.score{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.score .pt{font-size:28px;font-weight:800;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.score input{flex:1;min-width:0;font:inherit;font-weight:700;background:none;border:0;border-bottom:1px dashed var(--line);color:#fff;padding:4px 0}
+.score .pm{width:42px;padding:10px 0;font-size:20px}
+.rank{width:20px;text-align:center;color:var(--lilac);font-weight:700}
+.banner{background:#3a2a10;border:1px solid var(--warn);color:#ffd9a0;border-radius:14px;padding:10px 12px;font-size:14px;display:none}
+.banner.on{display:block}
+.hint{color:#a99ad8;font-size:13px}
+.route{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;align-items:center}
+.route .c{background:var(--card2);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;font-weight:700}
+.route .c.cur{outline:2px solid var(--hi)}
+.route .c svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 2px}
+.route .h{font-size:12px;color:var(--lilac);text-align:center;font-weight:700}
+input.in{font:inherit;background:var(--card2);color:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;width:100%}
+.toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<main>
+  <div class="banner" id="viewOnly">Ви не ведучий: можна лише дивитися. Щоб керувати, введіть код від ведучого на вкладці «Ще».</div>
+
+  <section class="page on" id="p-game">
+    <div class="card">
+      <div class="pills" id="rounds"></div>
+      <div class="timer" id="timer" style="margin:16px 0 14px">05:00</div>
+      <div class="row"><button class="pri big" id="go">Старт</button></div>
+      <div class="row" style="margin-top:8px"><button class="sp" id="reset">Скинути таймер</button><button class="sp ok" id="next" style="display:none">Наступний раунд →</button></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:10px">Що на великому екрані</h2>
+      <div class="seg" id="views"></div>
+      <p class="hint" style="margin-top:8px">«Станції» самі переходять на «Куди далі», коли закінчується час.</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:8px">Посилання на екран</h2>
+      <div class="row"><input class="in" id="url" readonly><button id="copy">Копіювати</button></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-who">
+    <div class="pills" id="whoRounds"></div>
+    <div id="matches" class="page on" style="gap:10px"></div>
+    <div class="card"><h2 style="margin-bottom:10px">Маршрут команд</h2><div class="route" id="route"></div></div>
+  </section>
+
+  <section class="page" id="p-score">
+    <div id="scores" style="display:flex;flex-direction:column;gap:8px"></div>
+    <p class="hint">Бали за матчі (перемога +3, нічия +1) ставляться на вкладці «Хто де». Кнопки ± дають додаткові бали, наприклад за бонусне завдання. Назву команди можна змінити тут же.</p>
+  </section>
+
+  <section class="page" id="p-more">
+    <div class="card">
+      <h2 style="margin-bottom:8px">Тривалість раунду</h2>
+      <div class="row"><input class="in" id="mins" type="number" min="1" max="30" step="0.5"><button id="setMins">Зберегти</button></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:8px">Помічник</h2>
+      <p class="hint" style="margin-bottom:8px">Покажіть цей код помічнику, і він теж зможе керувати. Діє 10 хвилин.</p>
+      <div class="row"><button id="mkCode">Створити код</button><div class="sp timer" id="code" style="font-size:28px;text-align:right"></div></div>
+      <h2 style="margin:14px 0 8px">Маєте код від ведучого?</h2>
+      <div class="row"><input class="in" id="joinCode" inputmode="numeric" placeholder="6 цифр"><button id="join">Увійти</button></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:8px">Нова гра</h2>
+      <p class="hint" style="margin-bottom:8px">Скине раунди, таймер, бали й назви команд.</p>
+      <button id="wipe" style="background:#4a1a24;color:#ffb3bd">Скинути все</button>
+    </div>
+  </section>
+</main>
+
+<nav id="nav"></nav>
+<script src="common.js"></script>
+<script>
+(function(){
+'use strict';
+var ST=SC.ST,S=SC.S,COL=SC.COL;
+var tg=window.Telegram&&Telegram.WebApp;if(tg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#16151a');tg.setBackgroundColor&&tg.setBackgroundColor('#16151a')}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var state=null,off=0,admin=false,tab='game',whoRound=0,busy=false;
+var dev=!(tg&&tg.initData);
+var API='/api/stations';
+
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
+function post(action,extra){
+  var body=Object.assign({action:action,initData:tg&&tg.initData||'',dev:dev},extra||{});
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Помилка');return j})})
+   .then(function(j){take(j);return j}).catch(function(e){toast(e.message);throw e});
+}
+function take(j){
+  if(j.now)off=j.now-Date.now();
+  if(typeof j.admin==='boolean')admin=j.admin;
+  if(j.state&&(!state||j.state.v>=state.v)){var first=!state;state=j.state;if(first)whoRound=state.round;render()}
+}
+function poll(){
+  if(document.hidden||busy)return;
+  fetch(API,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.state&&(!state||j.state.v!==state.v))take(j)}).catch(function(){});
+}
+function remaining(){return SC.remaining(state.timer,Date.now()+off)}
+function isDone(){return state.timer.status==='run'&&remaining()<=0}
+function fmt(ms){var s=Math.ceil(ms/1000),m=Math.floor(s/60);s%=60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function ball(t,c){return '<span class="ball '+(c||'')+'" style="background:'+COL[t-1]+'">'+t+'</span>'}
+function ico(i){return '<svg viewBox="0 0 64 64" aria-hidden="true">'+ST[i].ic+'</svg>'}
+
+/* ---- вкладки ---- */
+var TABS=[['game','Гра','<path d="M5 3l14 9-14 9z"/>'],['who','Хто де','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],['score','Рахунок','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'],['more','Ще','<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>']];
+function renderNav(){$('nav').innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'"><svg viewBox="0 0 24 24">'+t[2]+'</svg>'+t[1]+'</button>'}).join('')}
+$('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;tab=b.getAttribute('data-t');['game','who','score','more'].forEach(function(k){$('p-'+k).classList.toggle('on',k===tab)});renderNav();window.scrollTo(0,0)});
+
+/* ---- відмальовування ---- */
+function render(){
+  if(!state)return;
+  $('viewOnly').classList.toggle('on',!admin);
+  $('url').value=location.origin+'/stations/screen.html';
+  rGame();rWho();rScore();lock();
+  $('mins').value=state.timer.dur/60000;
+}
+function lock(){
+  document.querySelectorAll('main button').forEach(function(b){
+    if(b.id==='copy'||b.id==='join'||b.closest('#whoRounds'))return;
+    if(b.id==='go'&&isDone())return;
+    b.disabled=!admin;
+  });
+}
+function rGame(){
+  var h='';for(var r=0;r<4;r++)h+='<button class="'+(r===state.round?'on':'')+'" data-r="'+r+'">Раунд '+(r+1)+'</button>';
+  $('rounds').innerHTML=h;
+  var v=[['auto','Станції'],['move','Куди далі'],['scores','Рахунок']];
+  $('views').innerHTML=v.map(function(x){return '<button data-v="'+x[0]+'" class="'+(state.view===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
+  rTimer();
+  if(!admin)document.querySelectorAll('#rounds button,#views button,#go,#reset,#next').forEach(function(b){b.disabled=true});
+}
+function rTimer(){
+  var t=state.timer,left=remaining(),sec=Math.ceil(left/1000),d=isDone();
+  $('timer').textContent=fmt(left);
+  $('timer').className='timer'+(t.status==='run'&&sec<=10?' alert':(sec<=30&&t.status!=='idle'?' warn':''));
+  var g=$('go');
+  if(d){g.textContent=state.round<3?'Час! Раунд завершено':'Гру завершено';g.disabled=true}
+  else{g.textContent=t.status==='run'?'Пауза':(t.status==='pause'?'Продовжити':'Старт');g.disabled=!admin}
+  $('next').style.display=d&&state.round<3?'block':'none';
+}
+function rWho(){
+  var h='';for(var r=0;r<4;r++)h+='<button class="'+(r===whoRound?'on':'')+'" data-w="'+r+'">'+(r+1)+(r===state.round?' ●':'')+'</button>';
+  $('whoRounds').innerHTML=h;
+  var m='';
+  for(var s=0;s<4;s++){
+    var p=S[whoRound][s],res=state.results[whoRound+'-'+s]||'';
+    m+='<div class="card match"><div class="mh">'+ico(s)+'<span>'+esc(ST[s].n)+'</span></div>'+
+      '<div class="row"><div class="tm sp">'+ball(p[0])+'<span class="n">'+esc(state.names[p[0]-1])+'</span></div><div class="tm sp" style="justify-content:flex-end"><span class="n">'+esc(state.names[p[1]-1])+'</span>'+ball(p[1])+'</div></div>'+
+      '<div class="res" data-s="'+s+'">'+
+      '<button data-x="A" class="'+(res==='A'?'sel':'')+'">'+ball(p[0],'s')+'+'+SC.WIN+'</button>'+
+      '<button data-x="D" class="'+(res==='D'?'sel':'')+'">Нічия<span class="hint" style="color:inherit">+'+SC.DRAW+' / +'+SC.DRAW+'</span></button>'+
+      '<button data-x="B" class="'+(res==='B'?'sel':'')+'">'+ball(p[1],'s')+'+'+SC.WIN+'</button></div></div>';
+  }
+  $('matches').innerHTML=m;
+  var rt='<div></div>';for(var r=0;r<4;r++)rt+='<div class="h">Р'+(r+1)+'</div>';
+  for(var t=1;t<=8;t++){rt+=ball(t,'s');for(r=0;r<4;r++){var st=SC.stationOf(t,r);rt+='<div class="c'+(r===state.round?' cur':'')+'">'+ico(st)+SC.S[r][st].filter(function(x){return x!==t})[0]+'</div>'}}
+  $('route').innerHTML=rt;
+  if(!admin)document.querySelectorAll('#matches button').forEach(function(b){b.disabled=true});
+}
+function rScore(){
+  var t=SC.totals(state.results,state.adj),order=t.map(function(v,i){return i}).sort(function(a,b){return t[b]-t[a]||a-b});
+  var h='';
+  order.forEach(function(i,k){
+    h+='<div class="card score" data-i="'+i+'"><span class="rank">'+(k+1)+'</span>'+ball(i+1)+'<input value="'+esc(state.names[i])+'" maxlength="22" aria-label="Назва команди '+(i+1)+'"'+(admin?'':' disabled')+'><button class="pm" data-d="-1">−</button><div class="pt">'+t[i]+'</div><button class="pm" data-d="1">+</button></div>';
+  });
+  if(!document.activeElement||document.activeElement.tagName!=='INPUT')$('scores').innerHTML=h;
+  if(!admin)document.querySelectorAll('#scores button').forEach(function(b){b.disabled=true});
+}
+
+/* ---- події ---- */
+$('rounds').addEventListener('click',function(e){var b=e.target.closest('button');if(b)post('setRound',{round:+b.getAttribute('data-r')})});
+$('views').addEventListener('click',function(e){var b=e.target.closest('button');if(b)post('setView',{view:b.getAttribute('data-v')})});
+$('go').onclick=function(){var s=state.timer.status;post(s==='run'?'pause':'start')};
+$('reset').onclick=function(){post('reset')};
+$('next').onclick=function(){post('setRound',{round:state.round+1})};
+$('copy').onclick=function(){var u=$('url');u.select();try{navigator.clipboard.writeText(u.value).then(function(){toast('Скопійовано')})}catch(e){document.execCommand&&document.execCommand('copy')}};
+$('whoRounds').addEventListener('click',function(e){var b=e.target.closest('button');if(b){whoRound=+b.getAttribute('data-w');rWho()}});
+$('matches').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-x]');if(!b)return;
+  var s=+b.parentNode.getAttribute('data-s'),x=b.getAttribute('data-x'),cur=state.results[whoRound+'-'+s];
+  post('result',{round:whoRound,station:s,res:cur===x?null:x});
+});
+$('scores').addEventListener('click',function(e){var b=e.target.closest('button[data-d]');if(!b)return;post('adj',{team:+b.parentNode.getAttribute('data-i'),delta:+b.getAttribute('data-d')})});
+$('scores').addEventListener('change',function(e){
+  if(e.target.tagName!=='INPUT')return;
+  var names=state.names.slice();names[+e.target.parentNode.getAttribute('data-i')]=e.target.value;
+  post('names',{names:names});
+});
+$('scores').addEventListener('focusout',function(){setTimeout(function(){if(state)rScore()},200)});
+$('setMins').onclick=function(){post('dur',{secs:parseFloat($('mins').value)*60}).then(function(){toast('Збережено')})};
+$('mkCode').onclick=function(){post('helperCode').then(function(j){$('code').textContent=j.code||''})};
+$('join').onclick=function(){post('join',{code:$('joinCode').value.trim()}).then(function(){toast('Тепер ви теж ведучий')})};
+$('wipe').onclick=function(){if(confirm('Скинути всю гру: раунди, таймер, бали та назви?'))post('resetAll')};
+
+renderNav();
+post('whoami').catch(function(){$('viewOnly').textContent='Відкрийте цю сторінку з Telegram-бота @t_games_bot.';$('viewOnly').classList.add('on')});
+setInterval(function(){if(state)rTimer()},250);
+setInterval(poll,3000);
+document.addEventListener('visibilitychange',poll);
+})();
+</script>
+</body>
+</html>
