@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
       await tg("sendMessage", {
         chat_id: msg.chat.id,
         text: "🃏 Квартети: все на світі",
-        reply_markup: { inline_keyboard: [[{ text: "Грати", web_app: { url: APP_URL } }]] },
+        reply_markup: { inline_keyboard: [[{ text: "Грати", web_app: { url: APP_URL } }], [{ text: "🎄 Станції (ведучий)", web_app: { url: "https://spy-bot-two.vercel.app/stations/control.html" } }]] },
       });
     }
   } catch (e) {

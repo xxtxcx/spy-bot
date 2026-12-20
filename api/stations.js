@@ -5,7 +5,8 @@ const S = require("../lib/stations");
 
 const URL = process.env.UPSTASH_URL || cfg.UPSTASH_URL;
 const TOK = process.env.UPSTASH_TOKEN || cfg.UPSTASH_TOKEN;
-const BOT = process.env.GAMES_BOT_TOKEN || cfg.GAMES_BOT_TOKEN;
+// міні-апку відкривають з будь-якого з двох ботів: @t_games_bot (GENERAL) або @dyouth_spy_bot (GAMES)
+const BOTS = [process.env.GENERAL_BOT_TOKEN || cfg.GENERAL_BOT_TOKEN, process.env.GAMES_BOT_TOKEN || cfg.GAMES_BOT_TOKEN].filter(Boolean);
 const KEY = "st:state";
 const TTL = 60 * 60 * 24 * 7;
 
@@ -28,10 +29,13 @@ function verify(initData) {
   if (!hash) return null;
   params.delete("hash");
   const str = [...params.entries()].map(([k, v]) => `${k}=${v}`).sort().join("\n");
-  const secret = crypto.createHmac("sha256", "WebAppData").update(BOT).digest();
-  const calc = crypto.createHmac("sha256", secret).update(str).digest("hex");
-  const a = Buffer.from(calc), b = Buffer.from(hash);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  const a0 = Buffer.from(hash);
+  const ok = BOTS.some((bot) => {
+    const secret = crypto.createHmac("sha256", "WebAppData").update(bot).digest();
+    const a = Buffer.from(crypto.createHmac("sha256", secret).update(str).digest("hex"));
+    return a.length === a0.length && crypto.timingSafeEqual(a, a0);
+  });
+  if (!ok) return null;
   if (Date.now() / 1000 - Number(params.get("auth_date") || 0) > 60 * 60 * 24 * 7) return null;
   try { return JSON.parse(params.get("user")).id; } catch (e) { return null; }
 }
