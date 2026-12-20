@@ -152,14 +152,12 @@ function sceneSnow(a,b){
    ball(70,84,205,1.9,0)+ball(95,150,190,2.2,.7,-52)+ball(290,70,-210,2.0,.3)+ball(272,138,-190,2.3,1.1,-50)+ball(70,84,205,1.9,1.0,-30)+ball(290,70,-210,2.0,1.4,-34));
 }
 function sceneUA(a,b){
-  var ua='M62 88L104 66L148 70L186 52L228 58L266 74L296 70L304 94L282 114L296 136L270 150L238 144L216 160L194 152L172 170L150 154L122 160L102 144L80 124L68 104Z';
+  var ua='M104 61L109 60L118 56L132 57L141 60L150 59L161 63L170 62L174 64L182 59L186 53L195 50L203 49L211 51L212 58L221 62L227 75L235 81L243 78L248 86L260 88L269 91L270 101L265 110L266 117L257 118L250 129L243 129L236 134L227 136L221 140L216 145L218 149L223 154L233 154L232 159L222 160L212 167L204 168L203 164L193 155L200 150L204 144L194 144L187 141L183 136L176 138L170 147L165 157L157 156L150 154L153 139L159 138L167 139L169 127L160 116L154 113L143 107L134 111L128 112L117 119L108 116L97 116L89 109L94 98L97 95L94 91L103 79L109 72L104 66Z';
   function pin(x,y,d,c){return '<g transform="translate('+x+' '+y+')"><circle class="rip" cx="0" cy="0" r="7" fill="none" stroke="'+c+'" stroke-width="2" style="animation-delay:'+d+'s"/><g class="pin" style="animation-delay:'+d+'s"><path d="M0 0C-9 -13 -8 -23 0 -23S9 -13 0 0Z" fill="'+c+'" stroke="rgba(0,0,0,.3)" stroke-width="1.2"/><circle cx="0" cy="-15" r="3" fill="#fff"/></g></g>'}
   return wrap(
    '<clipPath id="uaC"><path d="'+ua+'"/></clipPath><path d="'+ua+'" fill="#ffd84d" stroke="#2d6cdf" stroke-width="3" stroke-linejoin="round"/>'+
-   '<path d="M200 164C206 158 218 158 228 164L218 170C212 172 204 170 200 164Z" fill="#ffd84d" stroke="#2d6cdf" stroke-width="2.4"/>'+
-   '<g clip-path="url(#uaC)" stroke="#2d6cdf" stroke-opacity=".45" stroke-width="1.2" fill="none" stroke-dasharray="4 3"><path d="M120 60C130 100 110 120 124 160M170 50C160 90 180 120 172 170M220 56C232 90 214 120 236 150M268 70C250 100 270 120 262 148M62 106C120 100 200 110 300 100M90 134C150 124 220 134 290 126"/></g>'+
-   pin(112,112,0,'#e8384f')+pin(238,92,1.1,'#6c3bff')+pin(180,138,2.2,'#e8384f')+pin(262,126,3.1,'#6c3bff')+pin(142,86,.6,'#1a9c6b')+
-   ch(34,190,a,{s:1.2,cls:'hop',d:.1})+ch(326,190,b,{s:1.2,flip:1,cls:'hop',sty:'animation-delay:.3s',d:.3})+
+   '<g clip-path="url(#uaC)" fill="none"><path d="M113 78L117 97L123 109M128 59L143 77L153 91L166 109L169 124M203 51L208 75L214 91L223 101L238 104L254 97M233 81L246 101L243 118M177 133L190 118L203 112M104 78L112 91L96 103" stroke="#2d6cdf" stroke-opacity=".4" stroke-width="1.2" stroke-dasharray="4 3"/><path d="M174 63L173 78L183 92L189 100L208 107L218 115L214 121L202 130L193 136L190 138" stroke="#4aa3ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>'+
+   pin(173,78,0,'#6c3bff')+pin(108,87,0.6,'#e8384f')+pin(175,137,1.2,'#1a9c6b')+pin(230,84,1.8,'#e8384f')+pin(218,108,2.4,'#6c3bff')+pin(210,157,3.0,'#1a9c6b')+ch(34,190,a,{s:1.2,cls:'hop',d:.1})+ch(326,190,b,{s:1.2,flip:1,cls:'hop',sty:'animation-delay:.3s',d:.3})+
    '<g class="q" transform="translate(34 128)"><text x="0" y="0" text-anchor="middle" font-size="26" font-weight="800" fill="#6c3bff" font-family="Avenir Next,Montserrat,sans-serif">?</text></g>'+
    '<g class="q" style="animation-delay:.5s" transform="translate(326 128)"><text x="0" y="0" text-anchor="middle" font-size="26" font-weight="800" fill="#e8384f" font-family="Avenir Next,Montserrat,sans-serif">!</text></g>');
 }
