@@ -63,7 +63,7 @@ input.in{font:inherit;background:var(--card2);color:#fff;border:1px solid var(--
 <body>
 <div class="toast" id="toast"></div>
 <main>
-  <div class="banner" id="viewOnly">Ви не ведучий: можна лише дивитися. Щоб керувати, введіть код від ведучого на вкладці «Ще».</div>
+  <div class="banner" id="viewOnly">Ви не ведучий: можна лише дивитися. Щоб керувати, введіть пароль на вкладці «Ще».</div>
 
   <section class="page on" id="p-game">
     <div class="card">
@@ -99,12 +99,9 @@ input.in{font:inherit;background:var(--card2);color:#fff;border:1px solid var(--
       <h2 style="margin-bottom:8px">Тривалість раунду</h2>
       <div class="row"><input class="in" id="mins" type="number" min="1" max="30" step="0.5"><button id="setMins">Зберегти</button></div>
     </div>
-    <div class="card">
-      <h2 style="margin-bottom:8px">Помічник</h2>
-      <p class="hint" style="margin-bottom:8px">Покажіть цей код помічнику, і він теж зможе керувати. Діє 10 хвилин.</p>
-      <div class="row"><button id="mkCode">Створити код</button><div class="sp timer" id="code" style="font-size:28px;text-align:right"></div></div>
-      <h2 style="margin:14px 0 8px">Маєте код від ведучого?</h2>
-      <div class="row"><input class="in" id="joinCode" inputmode="numeric" placeholder="6 цифр"><button id="join">Увійти</button></div>
+    <div class="card" id="login">
+      <h2 style="margin-bottom:8px">Вхід ведучого</h2>
+      <div class="row"><input class="in" id="pass" type="password" autocomplete="off" placeholder="Пароль"><button id="join">Увійти</button></div>
     </div>
     <div class="card">
       <h2 style="margin-bottom:8px">Нова гра</h2>
@@ -157,6 +154,7 @@ $('nav').addEventListener('click',function(e){var b=e.target.closest('button');i
 function render(){
   if(!state)return;
   $('viewOnly').classList.toggle('on',!admin);
+  $('login').style.display=admin?'none':'';
   $('url').value=location.origin+'/stations/screen.html';
   rGame();rWho();rScore();lock();
   $('mins').value=state.timer.dur/60000;
@@ -235,8 +233,7 @@ $('scores').addEventListener('change',function(e){
 });
 $('scores').addEventListener('focusout',function(){setTimeout(function(){if(state)rScore()},200)});
 $('setMins').onclick=function(){post('dur',{secs:parseFloat($('mins').value)*60}).then(function(){toast('Збережено')})};
-$('mkCode').onclick=function(){post('helperCode').then(function(j){$('code').textContent=j.code||''})};
-$('join').onclick=function(){post('join',{code:$('joinCode').value.trim()}).then(function(){toast('Тепер ви теж ведучий')})};
+$('join').onclick=function(){post('join',{password:$('pass').value.trim()}).then(function(){$('pass').value='';toast('Тепер ви ведучий')})};
 $('wipe').onclick=function(){if(confirm('Скинути всю гру: раунди, таймер, бали та назви?'))post('resetAll')};
 
 renderNav();

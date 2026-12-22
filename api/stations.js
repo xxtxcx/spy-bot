@@ -7,6 +7,7 @@ const URL = process.env.UPSTASH_URL || cfg.UPSTASH_URL;
 const TOK = process.env.UPSTASH_TOKEN || cfg.UPSTASH_TOKEN;
 // міні-апку відкривають з будь-якого з двох ботів: @t_games_bot (GENERAL) або @dyouth_spy_bot (GAMES)
 const BOTS = [process.env.GENERAL_BOT_TOKEN || cfg.GENERAL_BOT_TOKEN, process.env.GAMES_BOT_TOKEN || cfg.GAMES_BOT_TOKEN].filter(Boolean);
+const PASSWORD = process.env.STATIONS_PASSWORD || cfg.STATIONS_PASSWORD;
 const KEY = "st:state";
 const TTL = 60 * 60 * 24 * 7;
 
@@ -61,32 +62,20 @@ module.exports = async (req, res) => {
     const st = await load();
     const now = Date.now();
     const action = body.action;
-    let code = null;
-
-    let claimed = false;
-    if (!st.admins.length) { st.admins.push(uid); claimed = true; } // перший, хто відкрив, стає ведучим
     const admin = st.admins.includes(uid);
 
-    if (action === "whoami") {
-      if (claimed) await save(st);
-    } else if (action === "join") {
-      const saved = await redis("GET", "st:helper");
-      if (!saved || saved !== String(body.code || "")) return res.status(403).json({ error: "Невірний код" });
+    if (action === "join") {
+      if (String(body.password || "") !== PASSWORD) return res.status(403).json({ error: "Невірний пароль" });
       if (!admin) { st.admins.push(uid); await save(st); }
-    } else {
+    } else if (action !== "whoami") {
       if (!admin) return res.status(403).json({ error: "Керувати може лише ведучий" });
-      if (action === "helperCode") {
-        code = String(Math.floor(100000 + Math.random() * 900000));
-        await redis("SET", "st:helper", code, "EX", 600);
-      } else {
-        S.apply(st, action, body, now);
-        await save(st);
-      }
+      S.apply(st, action, body, now);
+      await save(st);
     }
     const isAdmin = st.admins.includes(uid);
     const pub = Object.assign({}, st);
     delete pub.admins;
-    res.status(200).json({ state: pub, now, admin: isAdmin, code });
+    res.status(200).json({ state: pub, now, admin: isAdmin });
   } catch (e) {
     res.status(400).json({ error: e.message });
   }
