@@ -10,10 +10,10 @@ html,body{height:100%;overflow:hidden}
 body{display:grid;place-items:center}
 .decor{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .decor .fir{transition:width .8s ease,height .8s ease,opacity .8s ease}
-.v-profile .decor .fir.tr,.v-eyes .decor .fir.tr{width:34vmin;height:34vmin}
-.v-profile .decor .fir.br,.v-eyes .decor .fir.br{width:25vmin;height:25vmin}
-.v-profile .decor .fir.tl,.v-eyes .decor .fir.tl{opacity:0}
-.v-profile .decor .fir.left,.v-eyes .decor .fir.left{width:15vmin;height:15vmin}
+.v-profile .decor .fir.tr,.v-eyes .decor .fir.tr,.v-bid .decor .fir.tr{width:34vmin;height:34vmin}
+.v-profile .decor .fir.br,.v-eyes .decor .fir.br,.v-bid .decor .fir.br{width:25vmin;height:25vmin}
+.v-profile .decor .fir.tl,.v-eyes .decor .fir.tl,.v-bid .decor .fir.tl{opacity:0}
+.v-profile .decor .fir.left,.v-eyes .decor .fir.left,.v-bid .decor .fir.left{width:15vmin;height:15vmin}
 .v-scores .decor .fir.tr{width:32vmin;height:32vmin}
 .v-scores .decor .fir.br{width:25vmin;height:25vmin}
 .v-scores .decor .fir.tl{opacity:0}
@@ -119,6 +119,22 @@ body{display:grid;place-items:center}
 .photos{position:absolute;left:112cqh;bottom:7cqh;font:400 2.3cqh var(--font);color:var(--muted);background:var(--card);border:.2cqh solid var(--hair);border-radius:3cqh;padding:1cqh 2.4cqh;cursor:pointer}
 .photos:hover{color:var(--ink);background:var(--card2)}
 
+/* вірю — не вірю */
+.bd .head{height:8cqh}
+.bidbox{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh;text-align:center;padding:0 6cqh}
+.bidbox .cat{font-size:9.5cqh;line-height:1.1;animation:pop .9s ease-out}
+.bidbox .who{font-size:5cqh}
+.bidbox .num{font-size:24cqh;line-height:1;color:var(--green-hi);font-variant-numeric:tabular-nums}
+.bidbox .sub{font-size:3.6cqh;color:var(--muted)}
+.bidbox .time{font-size:20cqh;line-height:1;font-variant-numeric:tabular-nums}
+.bidbox .time.low{color:var(--bad)}
+.bidbox .verdict{font-size:13cqh;line-height:1.1;color:var(--green-hi);animation:pop 1s ease-out}
+.bidbox .verdict.bad{color:var(--bad)}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2cqh;max-width:120cqh}
+.dots i{width:4.4cqh;height:4.4cqh;border-radius:50%;border:.35cqh solid var(--muted)}
+.dots i.on{background:var(--green-hi);border-color:var(--green-hi)}
+.dots.many i{width:2cqh;height:2cqh}
+
 /* рахунок */
 .sc{padding:5cqh 8cqh 5cqh 10cqh}
 .sc h2{flex:none;font-size:11cqh;line-height:1.1;margin-bottom:4cqh}
@@ -219,6 +235,13 @@ body{display:grid;place-items:center}
     <div class="eyesbox" id="eyesbox"></div>
     <div class="strip" id="strip2"></div>
     <div class="toasts" id="toasts2"></div>
+  </section>
+
+  <section class="layer pr ey bd" id="Lbid">
+    <div class="head"><span class="display">Вірю — не вірю</span><span class="label">500 балів</span></div>
+    <div class="bidbox" id="bidbox"></div>
+    <div class="strip" id="strip3"></div>
+    <div class="toasts" id="toasts3"></div>
   </section>
 
   <section class="layer sc" id="Lscores">
@@ -364,6 +387,48 @@ function eyes(){
   seenEyes={idx:y.idx,open:y.open,awarded:aw};
 }
 
+/* ---- вірю — не вірю ---- */
+var skew=-1e12,seenBid={round:null,awarded:{}},bidKey='',bidTick=null;
+function bidView(){
+  var b=state.bid;
+  var left=b.endsAt?b.endsAt-(Date.now()+skew):b.ms;
+  var result=!b.endsAt?null:(b.result||(left<-b.grace?'lose':null));
+  var sec=Math.max(0,Math.ceil(left/1000));
+  var key=[b.round,b.category,b.n,b.doubt,b.endsAt,b.hits,result,b.turn,state.teams.join()].join('|');
+  if(key!==bidKey){
+    var was=bidKey.split('|');bidKey=key;
+    var h='<div class="display cat"'+(was[1]===b.category?' style="animation:none"':'')+'>'+esc(b.category)+'</div>';
+    if(!b.said)h+='<div class="who">'+esc(state.teams[b.turn])+', скільки зможете назвати?</div>';
+    else if(!b.doubt)h+='<div class="who">'+esc(state.teams[b.bidder])+' називає</div><div class="display num">'+b.n+'</div><div class="sub">'+esc(state.teams[b.turn])+': більше чи «не вірю»?</div>';
+    else if(!b.endsAt)h+='<div class="display verdict bad">Не вірю!</div><div class="who">'+esc(state.teams[b.bidder])+', назвіть '+b.n+' за 30 секунд</div>';
+    else{
+      h+=result?'<div class="display verdict'+(result==='lose'?' bad':'')+'">'+(result==='win'?'Встигли!':'Не встигли')+'</div>':'<div class="display time'+(sec<=5?' low':'')+'" id="time">'+sec+'</div>';
+      var dots='';for(var i=0;i<b.n;i++)dots+='<i'+(i<b.hits?' class="on"':'')+'></i>';
+      h+='<div class="dots'+(b.n>30?' many':'')+'">'+dots+'</div><div class="who">'+esc(state.teams[b.bidder])+': '+b.hits+' з '+b.n+'</div>';
+    }
+    $('bidbox').innerHTML=h;
+    if(was[0]===String(b.round)){
+      if(result==='lose'&&was[6]!=='lose')play([220,185,147],.22);
+      else if(result==='win'&&was[6]!=='win')play([523,659,784,1047],.13);
+      else if(+b.hits>+was[5])play([880],.1);
+    }
+  }
+  var t=$('time');
+  if(t){
+    t.textContent=sec;t.classList.toggle('low',sec<=5);
+    if(sec<=5&&sec>0&&sec!==bidTick)play([660],.1);
+  }
+  bidTick=sec;
+}
+function bid(){
+  var aw={},same=seenBid.round===state.bid.round;
+  if(state.bid.result==='win'&&state.bid.bidder!==null)aw[state.bid.bidder]=state.bid.points;
+  bidView();
+  strip($('strip3'),$('toasts3'),aw,same,seenBid.awarded);
+  seenBid={round:state.bid.round,awarded:aw};
+}
+setInterval(function(){if(state&&view==='bid')bidView()},200);
+
 /* ---- рахунок ---- */
 function scores(){
   var n=state.teams.length,two=n>6,per=two?Math.ceil(n/2):n,box=$('board');
@@ -424,15 +489,17 @@ function final(enter){
 function render(){
   if(!state)return;
   var v=state.view;
-  var views=['title','profile','eyes','scores','final'];
+  var views=['title','profile','eyes','bid','scores','final'];
   if(v==='profile'&&!state.card)v='title';
   if(v==='eyes'&&!state.eyes)v='title';
+  if(v==='bid'&&!state.bid)v='title';
   if(views.indexOf(v)<0)v='title';
   var enter=v!==view;view=v;
   document.body.className='v-'+v;
   views.forEach(function(k){$('L'+k).classList.toggle('on',k===v)});
   if(v==='profile')profile();
   if(v==='eyes')eyes();
+  if(v==='bid')bid();
   if(v==='scores')scores();
   if(v==='final')final(enter);else if(enter)stopFinal();
 }
@@ -474,6 +541,7 @@ function poll(){
     return r.json();
   }).then(function(j){
     busy=false;fails=0;$('off').classList.remove('on');
+    if(j.now)skew=Math.max(skew,j.now-Date.now());
     if(!state||j.v!==state.v){state=j;$('wait').style.display='none';render()}
   }).catch(function(){
     busy=false;if(++fails>=4)$('off').classList.add('on');

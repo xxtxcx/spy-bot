@@ -18,11 +18,11 @@ button{font:inherit;font-weight:500;color:var(--ink);background:var(--card2);bor
 button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:default;transform:none}
 .page{display:none;flex-direction:column;gap:12px}.page.on{display:flex}
-.guest #p-game,.guest #p-eyes,.guest #p-list,.guest #p-tables{display:none}
+.guest #p-game,.guest #p-bid,.guest #p-eyes,.guest #p-list,.guest #p-tables{display:none}
 .banner{display:none;border:1px solid var(--warn);color:var(--warn);background:rgba(255,177,46,.1);border-radius:14px;padding:10px 12px;font-size:14px}
 .banner.on{display:block}
 .hint{color:var(--muted);font-size:13px}
-.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .seg button{padding:11px 1px;font-size:12px;min-width:0}
 .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
@@ -48,6 +48,12 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .tables span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tables button.on{background:var(--green);border-color:var(--green-hi)}
 .tables button.on span{color:var(--ink);font-weight:600}
+
+/* вірю — не вірю */
+.cat{font-size:28px;line-height:1.1;overflow-wrap:anywhere}
+.big{font-size:64px;line-height:1;text-align:center;font-variant-numeric:tabular-nums;color:var(--green-hi)}
+.big.bad{color:var(--bad)}
+.center{text-align:center}
 
 /* список профілів */
 #list,#people{display:flex;flex-direction:column;gap:8px}
@@ -106,6 +112,12 @@ nav button.on{color:var(--ink);background:var(--card2)}
     </div>
   </section>
 
+  <section class="page" id="p-bid">
+    <div class="card" id="bidCard"></div>
+    <div class="row"><button class="sp" id="bidBack">Крок назад</button><button class="sp" id="bidDraw">Інша категорія</button></div>
+    <p class="hint">Стіл називає, скільки елементів перелічить. Наступний або називає більше, або «Не вірю». Тоді попередній перелічує за 30 секунд, а ви тиснете «+1» за кожен названий. Встигли: +500 балів.</p>
+  </section>
+
   <section class="page" id="p-eyes">
     <div class="card" id="eyesCard"></div>
     <div class="row"><button class="sp" id="eyesHide">Сховати фото</button><button class="sp" id="eyesRandom">Випадковий наступний</button></div>
@@ -155,11 +167,14 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var API='/api/corp';
 var dev=!(tg&&tg.initData);
-var VIEWS=[['title','Заставка'],['profile','Профіль'],['eyes','Очі'],['scores','Рахунок'],['final','Фінал']];
+var VIEWS=[['title','Заставка'],['profile','Профіль'],['eyes','Очі'],['bid','Вірю?'],['scores','Рахунок'],['final','Фінал']];
 // поки летить одна з цих дій, кнопки гри заблоковані, щоб бали не пішли не тому профілю
-var NAV={show:1,hint:1,unhint:1,reveal:1,hide:1,setView:1,eyesShow:1,eyesReveal:1,eyesHide:1,count:1,resetAll:1};
+var NAV={show:1,hint:1,unhint:1,reveal:1,hide:1,setView:1,eyesShow:1,eyesReveal:1,eyesHide:1,count:1,resetAll:1,bidDraw:1,bidStarter:1,bidSay:1,bidDoubt:1,bidBack:1,bidStart:1,bidFail:1};
 var st=null,host=null,tab='game',blocked=false,first=true;
 var chain=Promise.resolve(),pending=0,navPending=0,busyAward={},busyEyes={},lastMain=0;
+var skew=-1e12; // годинник сервера мінус годинник телефона
+var num=0; // число, яке зараз набирає ведучий
+var cnt={key:null,want:0,sending:false}; // лічильник названих, поки сервер не наздогнав
 var seen={}; // кого вже показували з цього телефона, щоб «випадковий» не повторювався
 
 function toast(m,good){var t=$('toast');t.textContent=m;t.className='toast on'+(good?' good':'');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
@@ -193,6 +208,7 @@ function post(action,extra){
 }
 function take(j){
   st=j;host=j.admin&&j.host?j.host:null;
+  if(j.now)skew=Math.max(skew,j.now-Date.now());
   if(first){first=false;if(!host)go('more')}
 }
 function poll(){
@@ -204,13 +220,82 @@ function poll(){
 }
 
 /* ---- вкладки ---- */
-var TABS=[['game','Гра','<path d="M6 4l13 8-13 8z"/>'],['eyes','Очі','<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],['list','Профілі','<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],['tables','Столи','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'],['more','Ще','<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>']];
+var TABS=[['game','Гра','<path d="M6 4l13 8-13 8z"/>'],['bid','Вірю?','<path d="M9 9a3 3 0 115 2.2c-1.200.800-2 1.5-2 2.800M12 18h.01M12 22a10 10 0 100-20 10 10 0 000 20z"/>'],['eyes','Очі','<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],['list','Профілі','<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],['tables','Столи','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'],['more','Ще','<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>']];
 function renderNav(){$('nav').innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>'}).join('')}
 function go(t){
   tab=t;
   TABS.forEach(function(x){$('p-'+x[0]).classList.toggle('on',x[0]===t)});
   renderNav();rDock();window.scrollTo(0,0);
 }
+
+/* ---- вірю — не вірю ---- */
+function bidNow(){
+  var b=host&&host.bid;if(!b)return null;
+  var key=b.round+':'+b.endsAt;
+  var hits=cnt.key===key?cnt.want:b.hits;
+  var left=b.endsAt?b.endsAt-(Date.now()+skew):b.ms;
+  var result=!b.endsAt?null:hits>=b.n?'win':(b.result==='lose'||left<-b.grace)?'lose':null;
+  var phase=result?'done':b.endsAt?'count':b.doubt?'ready':'bid';
+  return {b:b,key:key,hits:hits,left:left,result:result,phase:phase,sec:Math.max(0,Math.ceil(left/1000))};
+}
+function flush(){
+  if(cnt.sending)return;
+  cnt.sending=true;
+  post('bidCount',{hits:cnt.want}).then(function(j){
+    cnt.sending=false;
+    var b=j&&j.host&&j.host.bid;
+    if(b&&cnt.key===b.round+':'+b.endsAt&&b.hits!==cnt.want){flush();return}
+    cnt.key=null;render();
+  });
+}
+function countBy(d){
+  var x=bidNow();if(!x||!x.b.endsAt)return;
+  if(d>0&&x.phase!=='count')return;
+  var v=Math.max(0,Math.min(x.b.n,x.hits+d));
+  if(v===x.hits)return;
+  cnt.key=x.key;cnt.want=v;
+  if(tg&&tg.HapticFeedback)try{tg.HapticFeedback.impactOccurred('light')}catch(e){}
+  render();flush();
+}
+function bidPrimary(){
+  var x=bidNow();
+  if(!x)return ['Витягнути категорію','bidDraw'];
+  if(st.view!=='bid')return ['Показати на екрані','setView',{view:'bid'}];
+  if(x.phase==='bid')return [st.teams[x.b.turn]+' називає '+num,'bidSay',{n:num}];
+  if(x.phase==='ready')return ['Старт 30 секунд','bidStart'];
+  if(x.phase==='count')return [x.sec?'+1 названо ('+x.hits+' з '+x.b.n+')':'Час вийшов','hit'];
+  return ['Наступна категорія →','bidDraw'];
+}
+var shownPhase='';
+function rBid(){
+  var x=bidNow(),lock=navPending>0;
+  $('bidBack').disabled=lock||!x||!x.b.said;
+  $('bidDraw').disabled=lock||!x||x.phase==='count'||x.phase==='ready';
+  if(!x){shownPhase='';$('bidCard').innerHTML='<div class="label">Натисніть «Витягнути категорію»: вона випаде випадково і зʼявиться на екрані.</div>';return}
+  var b=x.b;shownPhase=x.phase;
+  if(num<=b.n)num=b.n+1;
+  var h='<div class="top"><span class="label">Раунд '+b.round+'</span><span class="now">+'+b.points+'</span></div><div class="cat display">'+esc(b.category)+'</div>';
+  if(host.bidNote)h+='<p class="hint">'+esc(host.bidNote)+'</p>';
+  if(x.phase==='bid'){
+    if(!b.said)h+='<h2>Хто починає</h2><div class="tables">'+st.teams.map(function(t,i){return '<button data-start="'+i+'" class="'+(i===b.turn?'on':'')+'"'+(lock?' disabled':'')+'><b>'+esc(t)+'</b></button>'}).join('')+'</div>';
+    else h+='<div class="center">'+esc(st.teams[b.bidder])+' назвав число <b>'+b.n+'</b></div>';
+    h+='<h2>Скільки називає «'+esc(st.teams[b.turn])+'»</h2><div class="row stepper"><button data-num="-1"'+(num<=b.n+1?' disabled':'')+'>−</button><div class="pt display">'+num+'</div><button data-num="1">+</button><button data-num="5">+5</button></div>';
+    if(b.said)h+='<button class="danger" data-doubt="1"'+(lock?' disabled':'')+'>'+esc(st.teams[b.turn])+': «Не вірю!»</button>';
+  }else if(x.phase==='ready'){
+    h+='<div class="center">'+esc(st.teams[b.turn])+' не вірить.<br>Перелічує <b>'+esc(st.teams[b.bidder])+'</b>: '+b.n+'</div>';
+  }else{
+    h+='<div class="center">'+esc(st.teams[b.bidder])+'</div><div class="big display'+(x.result==='lose'?' bad':'')+'">'+x.hits+' / '+b.n+'</div>';
+    h+=x.result?'<div class="center">'+(x.result==='win'?'Встигли! +'+b.points:'Не встигли')+'</div>'
+      :'<div class="center">Лишилося <b id="bidTime">'+x.sec+'</b> с</div>';
+    h+='<div class="row"><button class="sp" data-hit="-1"'+(x.hits?'':' disabled')+'>−1 (не зараховано)</button>'+(x.result?'':'<button class="sp" data-fail="1"'+(lock?' disabled':'')+'>Здаються</button>')+'</div>';
+  }
+  $('bidCard').innerHTML=h;
+}
+setInterval(function(){
+  var x=bidNow();if(!x||x.phase==='bid'||x.phase==='ready'&&shownPhase==='ready')return;
+  if(x.phase!==shownPhase){rBid();rDock();return}
+  if(x.phase==='count'){var t=$('bidTime');if(t)t.textContent=x.sec;rDock()}
+},250);
 
 /* ---- відмальовування ---- */
 function primary(){
@@ -258,11 +343,12 @@ function rEyes(){
   }).join('');
 }
 function rDock(){
-  var on=!!host&&(tab==='game'||tab==='eyes');
+  var on=!!host&&(tab==='game'||tab==='eyes'||tab==='bid');
   $('dock').classList.toggle('on',on);
   if(!on)return;
-  $('main').textContent=(tab==='eyes'?eyesPrimary():primary())[0];
-  $('main').disabled=navPending>0;
+  var a=tab==='eyes'?eyesPrimary():tab==='bid'?bidPrimary():primary();
+  $('main').textContent=a[0];
+  $('main').disabled=navPending>0||a[0]==='Час вийшов';
 }
 function viewName(v){var f=VIEWS.filter(function(x){return x[0]===v})[0];return f?f[1]:v}
 function rGame(){
@@ -319,7 +405,7 @@ function render(){
   $('banner').classList.toggle('on',!host);
   $('login').style.display=host?'none':'';
   $('newgame').style.display=host?'':'none';
-  if(host){rGame();rEyes();rList();rTables()}
+  if(host){rGame();rBid();rEyes();rList();rTables()}
   rDock();
 }
 
@@ -331,11 +417,22 @@ function ask(msg,yes){
 }
 on('nav',function(b){go(b.getAttribute('data-t'))});
 on('main',function(){
+  var a=tab==='eyes'?eyesPrimary():tab==='bid'?bidPrimary():primary();
+  if(a[1]==='hit'){countBy(1);return} // названі рахуються швидко, без захисту від подвійного дотику
   if(Date.now()-lastMain<600)return; // випадковий подвійний дотик не має пропускати підказку
   lastMain=Date.now();
-  var a=tab==='eyes'?eyesPrimary():primary();
   if(a[1]==='random')randomNext();else post(a[1],a[2]);
 });
+on('bidCard',function(b){
+  var d=b.dataset;
+  if(d.start)post('bidStarter',{team:+d.start});
+  else if(d.num){num=Math.max((host.bid.n||0)+1,Math.min(200,num+ +d.num));rBid();rDock()}
+  else if(d.doubt)post('bidDoubt');
+  else if(d.hit)countBy(-1);
+  else if(d.fail)post('bidFail');
+});
+on('bidBack',function(){num=0;cnt.key=null;post('bidBack')});
+on('bidDraw',function(){num=0;post('bidDraw')});
 on('views',function(b){post('setView',{view:b.getAttribute('data-v')})});
 on('answer',function(){post(host.card.open?'hide':'reveal')});
 on('unhint',function(){post('unhint')});
