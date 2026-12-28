@@ -1,4 +1,5 @@
-// Раунд «Чиї це очі?». Фото й позначки очей лежать тільки в цьому браузері (IndexedDB), на сервер не йдуть.
+// Раунд «Чиї це очі?». Фото з сайту (p/*.bin) зашифровані: ключ приходить у посиланні screen.html#k=…
+// Додані вручну лежать тільки в цьому браузері (IndexedDB), на сервер не йдуть.
 // Eyes.mount(el) · Eyes.show({idx,name,open}|null) · Eyes.setup() · Eyes.count()
 (function () {
   'use strict';
@@ -32,6 +33,43 @@
     .then(function (d) { db = d; return tx('readonly', function (s) { return s.getAll(); }); })
     .then(function (all) { (all || []).forEach(function (r) { photos.set(r.key, r); }); })
     .catch(function (e) { console.warn('Eyes: сховище браузера недоступне', e); });
+
+  /* ---------- фото з сайту ---------- */
+  function siteKey() {
+    var m = /[#&]k=([\w-]+)/.exec(location.hash);
+    try {
+      if (m) localStorage.setItem('corp-eyes-k', m[1]);
+      return m ? m[1] : localStorage.getItem('corp-eyes-k');
+    } catch (e) { return m && m[1]; }
+  }
+  function loadSite() {
+    var k = siteKey();
+    if (!k) return;
+    var raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+    return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']).then(function (key) {
+      var open = function (file) {
+        return fetch('p/' + file, { cache: 'no-cache' }).then(function (r) {
+          if (!r.ok) throw new Error(file + ' ' + r.status);
+          return r.arrayBuffer();
+        }).then(function (b) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); });
+      };
+      return open('manifest.bin').then(function (buf) {
+        return Promise.all(JSON.parse(new TextDecoder().decode(buf)).map(function (p) {
+          var id = norm(p.name), old = photos.get(id);
+          if (old && old.sig === p.sig) return;
+          return open(p.file).then(async function (jpg) {
+            var blob = new Blob([jpg], { type: 'image/jpeg' }), img = await loadImg(blob), w = img.naturalWidth, h = img.naturalHeight;
+            await save({
+              key: id, name: p.name, sig: p.sig, eyes: p.eyes, status: 'auto', blob: blob,
+              thumb: await toBlob(shrink(img, w, h, 360)), strip: await stripBlob(img, w, h, p.eyes)
+            });
+            if (cur && norm(cur.name) === id) render(null);
+          });
+        }));
+      });
+    }).then(renderGrid).catch(function (e) { console.warn('Eyes: фото з сайту не завантажились', e); });
+  }
+  ready.then(loadSite);
 
   function save(rec) {
     photos.set(rec.key, rec);
