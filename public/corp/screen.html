@@ -421,13 +421,17 @@ function bidView(){
   bidTick=sec;
 }
 function bid(){
+  if(!state.bid){ // вкладку вже показали, а категорію ще не витягнули
+    bidKey='';$('bidbox').innerHTML='<div class="display cat">Зараз випаде категорія…</div>';
+    strip($('strip3'),$('toasts3'),{},false,{});seenBid={round:null,awarded:{}};return;
+  }
   var aw={},same=seenBid.round===state.bid.round;
   if(state.bid.result==='win'&&state.bid.bidder!==null)aw[state.bid.bidder]=state.bid.points;
   bidView();
   strip($('strip3'),$('toasts3'),aw,same,seenBid.awarded);
   seenBid={round:state.bid.round,awarded:aw};
 }
-setInterval(function(){if(state&&view==='bid')bidView()},200);
+setInterval(function(){if(state&&state.bid&&view==='bid')bidView()},200);
 
 /* ---- рахунок ---- */
 function scores(){
@@ -492,7 +496,6 @@ function render(){
   var views=['title','profile','eyes','bid','scores','final'];
   if(v==='profile'&&!state.card)v='title';
   if(v==='eyes'&&!state.eyes)v='title';
-  if(v==='bid'&&!state.bid)v='title';
   if(views.indexOf(v)<0)v='title';
   var enter=v!==view;view=v;
   document.body.className='v-'+v;
