@@ -18,11 +18,11 @@ button{font:inherit;font-weight:500;color:var(--ink);background:var(--card2);bor
 button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:default;transform:none}
 .page{display:none;flex-direction:column;gap:12px}.page.on{display:flex}
-.guest #p-game,.guest #p-bid,.guest #p-eyes,.guest #p-list,.guest #p-tables{display:none}
+.guest #p-music,.guest #p-game,.guest #p-bid,.guest #p-eyes,.guest #p-list,.guest #p-tables{display:none}
 .banner{display:none;border:1px solid var(--warn);color:var(--warn);background:rgba(255,177,46,.1);border-radius:14px;padding:10px 12px;font-size:14px}
 .banner.on{display:block}
 .hint{color:var(--muted);font-size:13px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .seg button{padding:11px 1px;font-size:12px;min-width:0}
 .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
@@ -76,13 +76,18 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 input.in{font:inherit;background:var(--card2);color:var(--ink);border:1px solid var(--hair);border-radius:12px;padding:10px;width:100%;min-width:0}
 .danger{background:rgba(255,107,107,.14);border-color:var(--bad);color:var(--bad)}
 
+/* музичний батл і вкладка «Бали» */
+#music{display:flex;flex-direction:column;gap:8px}
+#music button{flex:1;padding:12px 4px}
+#music b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* головна кнопка під великим пальцем і вкладки */
 .dock{position:fixed;z-index:3;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));padding:18px 14px 10px;background:linear-gradient(transparent,var(--bg) 45%);display:none}
 .dock.on{display:block}
 .dock button{display:block;width:100%;max-width:492px;margin:0 auto;font-size:19px;font-weight:600;padding:17px 12px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .dock button:disabled{opacity:.7}
-nav{position:fixed;z-index:3;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;gap:6px;background:var(--bg);border-top:1px solid var(--hair)}
-nav button{flex:1;background:none;border-color:transparent;font-size:12px;padding:5px 2px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav{position:fixed;z-index:3;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:flex;gap:2px;background:var(--bg);border-top:1px solid var(--hair)}
+nav button{flex:1;min-width:0;background:none;border-color:transparent;font-size:11px;padding:5px 0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--ink);background:var(--card2)}
 .toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--bad);color:#2b1010;font-weight:600;padding:10px 16px;border-radius:12px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:92vw}
@@ -129,18 +134,24 @@ nav button.on{color:var(--ink);background:var(--card2)}
     <div id="people"></div>
   </section>
 
+  <section class="page" id="p-music">
+    <p class="hint">Додавайте бали командам за кожен виступ. «−100» виправляє помилку.</p>
+    <div id="music"></div>
+  </section>
+
   <section class="page" id="p-list">
     <p class="hint">Дотик одразу виводить профіль на великий екран.</p>
     <div id="list"></div>
   </section>
 
   <section class="page" id="p-tables">
+    <h2>Назву команди можна змінити: торкніться її та впишіть свою</h2>
+    <div id="tables"></div>
     <div class="card">
-      <h2>Кількість столів</h2>
+      <h2>Кількість команд</h2>
       <div class="row stepper"><button id="less" aria-label="Менше столів">−</button><div class="pt display" id="count"></div><button id="more" aria-label="Більше столів">+</button></div>
     </div>
-    <div id="tables"></div>
-    <p class="hint">Бали нараховуються на вкладках «Гра» та «Очі». Тут кнопки ±100 для поправок і бонусів.</p>
+    <p class="hint">Бали нараховуються на вкладках «Гра», «Вірю?», «Очі» та «Батл». Тут кнопки ±100 для поправок і бонусів.</p>
   </section>
 
   <section class="page" id="p-more">
@@ -167,7 +178,7 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var API='/api/corp';
 var dev=!(tg&&tg.initData);
-var VIEWS=[['title','Заставка'],['profile','Профіль'],['eyes','Очі'],['bid','Вірю?'],['scores','Рахунок'],['final','Фінал']];
+var VIEWS=[['title','Заставка'],['profile','Профіль'],['eyes','Очі'],['bid','Вірю?'],['music','Батл'],['scores','Рахунок'],['final','Фінал']];
 // поки летить одна з цих дій, кнопки гри заблоковані, щоб бали не пішли не тому профілю
 var NAV={show:1,hint:1,unhint:1,reveal:1,hide:1,setView:1,eyesShow:1,eyesReveal:1,eyesHide:1,count:1,resetAll:1,bidDraw:1,bidStarter:1,bidSay:1,bidDoubt:1,bidBack:1,bidStart:1,bidFail:1};
 var st=null,host=null,tab='game',blocked=false,first=true;
@@ -220,7 +231,7 @@ function poll(){
 }
 
 /* ---- вкладки ---- */
-var TABS=[['game','Гра','<path d="M6 4l13 8-13 8z"/>'],['bid','Вірю?','<path d="M9 9a3 3 0 115 2.2c-1.200.800-2 1.5-2 2.800M12 18h.01M12 22a10 10 0 100-20 10 10 0 000 20z"/>'],['eyes','Очі','<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],['list','Профілі','<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],['tables','Столи','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'],['more','Ще','<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>']];
+var TABS=[['game','Гра','<path d="M6 4l13 8-13 8z"/>'],['bid','Вірю?','<path d="M9 9a3 3 0 115 2.2c-1.200.800-2 1.5-2 2.800M12 18h.01M12 22a10 10 0 100-20 10 10 0 000 20z"/>'],['eyes','Очі','<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],['music','Батл','<path d="M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z"/>'],['list','Профілі','<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],['tables','Бали','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'],['more','Ще','<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>']];
 function renderNav(){$('nav').innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>'}).join('')}
 function go(t){
   tab=t;
@@ -343,12 +354,16 @@ function rEyes(){
   }).join('');
 }
 function rDock(){
-  var on=!!host&&(tab==='game'||tab==='eyes'||tab==='bid');
+  var on=!!host&&(tab==='game'||tab==='eyes'||tab==='bid'||tab==='music');
   $('dock').classList.toggle('on',on);
   if(!on)return;
-  var a=tab==='eyes'?eyesPrimary():tab==='bid'?bidPrimary():primary();
+  var a=primaryFor();
   $('main').textContent=a[0];
   $('main').disabled=navPending>0||a[0]==='Час вийшов';
+}
+function primaryFor(){
+  if(tab==='music')return st.view==='music'?['Показати загальний рахунок','setView',{view:'scores'}]:['Показати батл на екрані','setView',{view:'music'}];
+  return tab==='eyes'?eyesPrimary():tab==='bid'?bidPrimary():primary();
 }
 function viewName(v){var f=VIEWS.filter(function(x){return x[0]===v})[0];return f?f[1]:v}
 function rGame(){
@@ -387,6 +402,12 @@ function rList(){
   });
   $('list').innerHTML=h;
 }
+function rMusic(){
+  $('music').innerHTML=st.teams.map(function(name,i){
+    return '<div class="card" data-i="'+i+'"><div class="top"><b>'+esc(name)+'</b><span class="now">'+(host.music[i]||0)+'</span></div><div class="row">'+
+      [-100,100,300,500].map(function(d){return '<button data-d="'+d+'">'+(d>0?'+'+d:'−'+-d)+'</button>'}).join('')+'</div></div>';
+  }).join('');
+}
 function rTables(){
   var n=st.teams.length;
   $('count').textContent=n;
@@ -395,7 +416,7 @@ function rTables(){
   // не перемальовуємо, поки ведучий набирає назву
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tables')&&document.activeElement.tagName==='INPUT')return;
   $('tables').innerHTML=st.teams.map(function(name,i){
-    return '<div class="card" data-i="'+i+'"><div class="row"><span class="no">'+(i+1)+'</span><input class="in" maxlength="22" value="'+esc(name)+'" aria-label="Назва столу '+(i+1)+'"></div>'+
+    return '<div class="card" data-i="'+i+'"><div class="row"><span class="no">'+(i+1)+'</span><input class="in" maxlength="22" value="'+esc(name)+'" placeholder="Назва команди" aria-label="Назва команди '+(i+1)+'"></div>'+
       '<div class="row"><button class="sp" data-d="-100">−100</button><div class="pt display">'+st.totals[i]+'</div><button class="sp" data-d="100">+100</button></div></div>';
   }).join('');
 }
@@ -405,7 +426,7 @@ function render(){
   $('banner').classList.toggle('on',!host);
   $('login').style.display=host?'none':'';
   $('newgame').style.display=host?'':'none';
-  if(host){rGame();rBid();rEyes();rList();rTables()}
+  if(host){rGame();rBid();rEyes();rMusic();rList();rTables()}
   rDock();
 }
 
@@ -415,9 +436,14 @@ function ask(msg,yes){
   if(!dev&&tg.showConfirm&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.2'))tg.showConfirm(msg,function(ok){if(ok)yes()});
   else if(confirm(msg))yes();
 }
-on('nav',function(b){go(b.getAttribute('data-t'))});
+on('nav',function(b){
+  var t=b.getAttribute('data-t');
+  go(t);
+  // вкладка гри одразу виводить її на великий екран: ігри можна грати в будь-якому порядку
+  if(host&&(t==='bid'||t==='eyes'||t==='music')&&st.view!==t)post('setView',{view:t});
+});
 on('main',function(){
-  var a=tab==='eyes'?eyesPrimary():tab==='bid'?bidPrimary():primary();
+  var a=primaryFor();
   if(a[1]==='hit'){countBy(1);return} // названі рахуються швидко, без захисту від подвійного дотику
   if(Date.now()-lastMain<600)return; // випадковий подвійний дотик не має пропускати підказку
   lastMain=Date.now();
@@ -452,6 +478,7 @@ on('eyesAward',function(b){
 });
 on('people',function(b){eyesShow(+b.getAttribute('data-i'));window.scrollTo(0,0)});
 on('list',function(b){post('show',{idx:+b.getAttribute('data-i')});go('game')});
+on('music',function(b){post('music',{team:+b.closest('[data-i]').getAttribute('data-i'),delta:+b.getAttribute('data-d')})});
 on('tables',function(b){post('adj',{team:+b.closest('[data-i]').getAttribute('data-i'),delta:+b.getAttribute('data-d')})});
 $('tables').addEventListener('change',function(e){
   if(e.target.tagName!=='INPUT')return;

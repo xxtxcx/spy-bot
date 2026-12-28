@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<title>Біблійний LinkedIn · Різдвяний корпоратив</title>
+<title>Різдвяний корпоратив</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="theme.css">
 <style>
@@ -10,10 +10,10 @@ html,body{height:100%;overflow:hidden}
 body{display:grid;place-items:center}
 .decor{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .decor .fir{transition:width .8s ease,height .8s ease,opacity .8s ease}
-.v-profile .decor .fir.tr,.v-eyes .decor .fir.tr,.v-bid .decor .fir.tr{width:34vmin;height:34vmin}
-.v-profile .decor .fir.br,.v-eyes .decor .fir.br,.v-bid .decor .fir.br{width:25vmin;height:25vmin}
-.v-profile .decor .fir.tl,.v-eyes .decor .fir.tl,.v-bid .decor .fir.tl{opacity:0}
-.v-profile .decor .fir.left,.v-eyes .decor .fir.left,.v-bid .decor .fir.left{width:15vmin;height:15vmin}
+.v-music .decor .fir.tr,.v-profile .decor .fir.tr,.v-eyes .decor .fir.tr,.v-bid .decor .fir.tr{width:34vmin;height:34vmin}
+.v-music .decor .fir.br,.v-profile .decor .fir.br,.v-eyes .decor .fir.br,.v-bid .decor .fir.br{width:25vmin;height:25vmin}
+.v-music .decor .fir.tl,.v-profile .decor .fir.tl,.v-eyes .decor .fir.tl,.v-bid .decor .fir.tl{opacity:0}
+.v-music .decor .fir.left,.v-profile .decor .fir.left,.v-eyes .decor .fir.left,.v-bid .decor .fir.left{width:15vmin;height:15vmin}
 .v-scores .decor .fir.tr{width:32vmin;height:32vmin}
 .v-scores .decor .fir.br{width:25vmin;height:25vmin}
 .v-scores .decor .fir.tl{opacity:0}
@@ -151,20 +151,34 @@ body{display:grid;place-items:center}
 .board.two .tr .n{font-size:4cqh}
 .board.two .tr .s{font-size:7cqh}
 
-/* одне тіло */
-.fin{align-items:center;text-align:center;padding-top:7cqh}
-.fin h2{font-size:14cqh;line-height:1.1}
-.fin .total{position:absolute;left:0;right:0;top:26cqh;font-size:30cqh;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
-.fin .total.done{color:var(--green-hi);animation:pop 1s ease-out}
-.fin .chips{position:absolute;left:20cqh;right:20cqh;top:64cqh;display:flex;flex-wrap:wrap;justify-content:center;gap:2cqh}
-.fin .chips div{min-width:22cqh;max-width:32cqh;padding:1cqh 2.4cqh;border-radius:2cqh;background:var(--card2);transition:transform 1.3s cubic-bezier(.6,0,.8,.4),opacity .4s 1s;animation:rise .5s ease-out backwards}
+/* музичний батл */
+.mu .head{height:11cqh}
+.mubox{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3cqh;padding-bottom:2cqh}
+.mubox div{width:36cqh;padding:2cqh 1.6cqh;border-radius:3cqh;background:var(--card2);text-align:center}
+.mubox span{display:block;font-size:3.6cqh;line-height:1.2;overflow-wrap:anywhere}
+.mubox b{display:block;font-style:italic;font-weight:300;font-size:11cqh;line-height:1.15;color:var(--green-hi);font-variant-numeric:tabular-nums}
+.mubox i{display:block;font-style:normal;font-size:2.6cqh;color:var(--muted)}
+.mubox .pop{animation:pop .9s ease-out}
+
+/* фінал: спільний рахунок і вірш */
+.fin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fin .lead{position:absolute;left:0;right:0;top:7cqh;text-align:center;font-size:6cqh;color:var(--muted)}
+.fin .total{position:absolute;left:0;right:0;top:17cqh;text-align:center;font-size:32cqh;line-height:1.1;font-variant-numeric:tabular-nums;transition:top 1.2s cubic-bezier(.5,0,.2,1),font-size 1.2s cubic-bezier(.5,0,.2,1),color .4s;text-shadow:0 0 0 transparent}
+.fin .total.done{color:var(--green-hi);animation:boom 1.1s cubic-bezier(.2,1.4,.4,1);text-shadow:0 0 6cqh rgba(165,208,90,.55)}
+.fin .total.up{top:11cqh;font-size:24cqh}
+.fin .chips{position:absolute;left:10cqh;right:10cqh;bottom:7cqh;display:flex;flex-wrap:wrap;justify-content:center;gap:2cqh;transition:opacity .8s,transform .8s}
+.fin .chips div{width:24cqh;padding:1.2cqh 1.4cqh;border-radius:2cqh;background:var(--card2);text-align:center;animation:rise .5s ease-out backwards;transition:background .4s,opacity .8s}
 .fin .chips span{display:block;font-size:2.6cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fin .chips b{display:block;font-style:italic;font-weight:300;font-size:6cqh;line-height:1.1}
-.fin .cap{position:absolute;left:0;right:0;top:62cqh;opacity:0;transform:translateY(2cqh);transition:opacity 1s,transform 1s}
+.fin .chips .fire{background:var(--green);animation:pop .6s ease-out}
+.fin .chips .sent{opacity:.45}
+.fin .chips.gone{opacity:0;transform:translateY(5cqh)}
+.fin .cap{position:absolute;left:16cqh;right:16cqh;top:46cqh;text-align:center;opacity:0;transform:translateY(3cqh);transition:opacity 1.4s,transform 1.4s}
 .fin .cap.on{opacity:1;transform:none}
-.fin .cap p{font-size:5.2cqh}
-.fin .cap .rule{width:60cqh;height:.35cqh;background:var(--line);margin:3cqh auto}
-.fin .cap .verse{font-size:8cqh;color:var(--green-hi)}
+.fin .verse{font-size:8cqh;line-height:1.3}
+.fin .rule{width:60cqh;height:.35cqh;background:var(--line);margin:3.5cqh auto 2.5cqh}
+.fin .ref{font-size:5cqh;color:var(--green-hi)}
+@keyframes boom{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
 
 .wait{position:absolute;inset:0;display:grid;place-items:center;font-size:8cqh;color:var(--muted)}
 .off{position:fixed;left:1.2vw;bottom:1.2vh;z-index:9;font-size:1.8vh;color:var(--warn);display:none}
@@ -185,11 +199,11 @@ body{display:grid;place-items:center}
 <div class="decor" id="decor" aria-hidden="true"></div>
 <main class="stage">
   <section class="layer ttl" id="Ltitle">
-    <h1 class="display">Біблійний<br>LinkedIn</h1>
-    <div class="display sub">Різдвяний корпоратив</div>
+    <h1 class="display">Різдвяний<br>корпоратив</h1>
+    <div class="display sub">Команда лідерів</div>
     <div class="info">
-      <div><div class="label">Гра</div><div class="val">Вгадайте, чий це профіль</div></div>
-      <div><div class="label">Бали</div><div class="val">Що раніше, то більше</div></div>
+      <div><div class="label">Місце</div><div class="val">D.Cafe</div></div>
+      <div><div class="label">Початок</div><div class="val">19:30</div></div>
     </div>
     <div class="rule"></div>
     <div class="display date">28 грудня</div>
@@ -232,7 +246,7 @@ body{display:grid;place-items:center}
 
   <section class="layer pr ey" id="Leyes">
     <div class="head"><span class="display">Чиї це очі?</span><span class="label">500 балів</span></div>
-    <div class="eyesbox" id="eyesbox"></div>
+    <div class="eyesbox" id="eyesbox"><div class="wait display" id="eyesWait">Зараз зʼявляться очі…</div></div>
     <div class="strip" id="strip2"></div>
     <div class="toasts" id="toasts2"></div>
   </section>
@@ -245,22 +259,29 @@ body{display:grid;place-items:center}
   </section>
 
   <section class="layer sc" id="Lscores">
-    <h2 class="display">Рахунок столів</h2>
+    <h2 class="display">Рахунок команд</h2>
     <div class="board" id="board"></div>
   </section>
 
-  <section class="layer fin" id="Lfinal">
-    <h2 class="display">Одне тіло</h2>
+  <section class="layer pr ey mu" id="Lmusic">
+    <div class="head"><span class="display">Музичний батл</span></div>
+    <div class="mubox" id="mubox"></div>
+    <div class="toasts" id="toasts4"></div>
+  </section>
+
+    <section class="layer fin" id="Lfinal">
+    <canvas id="sparks" aria-hidden="true"></canvas>
+    <div class="display lead">Разом ми назбирали</div>
     <div class="display total" id="total">0</div>
     <div class="chips" id="chips"></div>
     <div class="cap" id="cap">
-      <p>Усі столи — одна команда. Багато членів, одне тіло</p>
+      <div class="display verse">«Роблячи добро, не втрачаймо запалу, бо свого часу пожнемо, якщо не ослабнемо.»</div>
       <div class="rule"></div>
-      <div class="display verse">1 Кор. 12:12</div>
+      <div class="display ref">Галатів 6:9</div>
     </div>
   </section>
 
-  <div class="wait display" id="wait">Біблійний LinkedIn…</div>
+  <div class="wait display" id="wait">Різдвяний корпоратив…</div>
 </main>
 <div class="off" id="off">Немає зв'язку</div>
 <button class="snd" id="snd" aria-label="Увімкнути звук"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg></button>
@@ -275,7 +296,7 @@ if(window.Fir)Fir.decorate($('decor'));
 
 var state=null,view='',busy=false,fails=0,sound=false,ac=null;
 var seen={num:null,open:false,hints:0,awarded:{}};
-var stripShown={},boardShown=[],finTimers=[],finSum=null;
+var stripShown={},boardShown=[];
 var seenEyes={idx:null,open:false,awarded:{}};
 var E=window.Eyes;
 if(E)E.mount($('eyesbox'));
@@ -380,7 +401,13 @@ function strip(box,toasts,aw,same,before){
 
 /* ---- чиї це очі ---- */
 function eyes(){
-  var y=state.eyes,same=seenEyes.idx===y.idx,aw=y.awarded||{};
+  var y=state.eyes;
+  $('eyesWait').style.display=y?'none':'';
+  if(!y){ // гру вже відкрили, а людину ще не обрали
+    if(E)E.show(null);
+    strip($('strip2'),$('toasts2'),{},false,{});seenEyes={idx:null,open:false,awarded:{}};return;
+  }
+  var same=seenEyes.idx===y.idx,aw=y.awarded||{};
   if(E)E.show(y);
   if(same&&y.open&&!seenEyes.open)play([523,659,784,1047],.13);
   strip($('strip2'),$('toasts2'),aw,same,seenEyes.awarded);
@@ -458,44 +485,109 @@ function scores(){
   });
 }
 
-/* ---- одне тіло ---- */
+/* ---- фінал: бали всіх команд злітаються в один рахунок, салют і вірш ---- */
+var fin={timers:[],raf:0,sum:null,parts:[],got:0,shown:0};
+var COLORS=['#a5d05a','#d8f09a','#ffd76a','#ffffff'];
+function later(fn,ms){fin.timers.push(setTimeout(fn,ms))}
 function sum(){return state.totals.reduce(function(a,b){return a+b},0)}
-function stopFinal(){finTimers.forEach(clearTimeout);finTimers=[];finSum=null}
+function stopFinal(){fin.timers.forEach(clearTimeout);fin.timers=[];cancelAnimationFrame(fin.raf);fin.parts=[];fin.sum=null}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function center(el,base){var r=el.getBoundingClientRect();return{x:r.left+r.width/2-base.left,y:r.top+r.height/2-base.top}}
+/* іскри, що летять від картки команди до загального рахунку */
+function stream(el,value){
+  var base=$('sparks').getBoundingClientRect(),from=center(el,base),to=center($('total'),base),h=base.height,now=performance.now();
+  var n=value>0?36:0,share=n?value/n:0;
+  if(!n)fin.got+=value;
+  for(var i=0;i<n;i++)fin.parts.push({fly:1,t0:now+i*12,dur:rnd(800,1200),x0:from.x+rnd(-.03,.03)*h,y0:from.y,cx:from.x+rnd(-.35,.35)*h,cy:rnd(to.y,from.y),x1:to.x+rnd(-.1,.1)*h,y1:to.y+rnd(-.05,.05)*h,r:rnd(.004,.01)*h,c:COLORS[i%COLORS.length],v:share});
+}
+function burst(x,y,n,power){
+  var h=$('sparks').getBoundingClientRect().height,now=performance.now();
+  for(var i=0;i<n;i++){var a=rnd(0,6.283),v=rnd(.15,1)*power*h;fin.parts.push({t0:now,dur:rnd(1100,2400),x0:x,y0:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(.003,.009)*h,c:COLORS[i%COLORS.length]})}
+}
+function firework(){
+  var b=$('sparks').getBoundingClientRect();
+  burst(rnd(.12,.88)*b.width,rnd(.1,.4)*b.height,70,.45);
+}
+function frame(now){
+  var cv=$('sparks'),b=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,g=cv.getContext('2d');
+  if(cv.width!==Math.round(b.width*d)){cv.width=Math.round(b.width*d);cv.height=Math.round(b.height*d)}
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,b.width,b.height);g.globalCompositeOperation='lighter';
+  fin.parts=fin.parts.filter(function(p){
+    var k=(now-p.t0)/p.dur;
+    if(k<0)return true;
+    if(k>=1){if(p.fly)fin.got+=p.v;return false}
+    var x,y,a=1;
+    if(p.fly){var e=k*k*(3-2*k),m=1-e;x=m*m*p.x0+2*m*e*p.cx+e*e*p.x1;y=m*m*p.y0+2*m*e*p.cy+e*e*p.y1}
+    else{var t=k*p.dur/1000,s=(1-Math.exp(-3*t))/3;x=p.x0+p.vx*s*3;y=p.y0+p.vy*s*3+.09*b.height*t*t;a=1-k*k}
+    g.fillStyle=p.c;
+    g.globalAlpha=a*.22;g.beginPath();g.arc(x,y,p.r*2.8,0,6.283);g.fill();
+    g.globalAlpha=a;g.beginPath();g.arc(x,y,p.r,0,6.283);g.fill();
+    return true;
+  });
+  g.globalAlpha=1;
+  fin.shown+=(fin.got-fin.shown)*.18;
+  if(Math.abs(fin.got-fin.shown)<1)fin.shown=fin.got;
+  if(!$('total').classList.contains('done'))$('total').textContent=Math.round(fin.shown);
+  fin.raf=requestAnimationFrame(frame);
+}
 function final(enter){
   var total=$('total'),s=sum();
   if(!enter){
-    if(finSum!==null&&finSum!==s){finSum=s;count(total,s,900)}
-    else finSum=s;
+    if(fin.sum!==s){fin.sum=s;if(total.classList.contains('done'))count(total,s,900);else fin.got=s}
     return;
   }
-  stopFinal();finSum=s;
+  stopFinal();fin.sum=s;fin.got=0;fin.shown=0;
   if(total._raf)cancelAnimationFrame(total._raf);
   clearTimeout(total._end);
-  total.textContent='0';total.classList.remove('done');
-  $('cap').classList.remove('on');
+  total.textContent='0';total.classList.remove('done','up');
+  $('cap').classList.remove('on');$('chips').classList.remove('gone');
   $('chips').innerHTML=state.teams.map(function(name,i){
     return '<div style="animation-delay:'+(i*.08)+'s"><span>'+esc(name)+'</span><b>'+esc(state.totals[i]||0)+'</b></div>';
   }).join('');
-  finTimers.push(setTimeout(function(){
-    var to=total.getBoundingClientRect(),x=to.left+to.width/2,y=to.top+to.height/2;
-    Array.prototype.forEach.call($('chips').children,function(el){
-      var r=el.getBoundingClientRect();
-      el.style.animation='none';
-      el.style.transform='translate('+(x-r.left-r.width/2)+'px,'+(y-r.top-r.height/2)+'px) scale(.3)';
-      el.style.opacity='0';
-    });
-    finTimers.push(setTimeout(function(){count(total,finSum,1800);play([392,523,659],.2)},800));
-    finTimers.push(setTimeout(function(){total.classList.add('done');$('cap').classList.add('on');play([523,659,784,1047,1319],.14)},2800));
-  },2200));
+  fin.raf=requestAnimationFrame(frame);
+  var cards=Array.prototype.slice.call($('chips').children),step=Math.min(700,4200/cards.length),t=1400;
+  /* від найменшого до найбільшого, щоб напруга росла */
+  state.totals.map(function(v,i){return i}).sort(function(a,b){return state.totals[a]-state.totals[b]}).forEach(function(i,k){
+    later(function(){
+      var el=cards[i];el.style.animation='';el.className='fire';
+      stream(el,state.totals[i]||0);play([330*Math.pow(2,k/12)],.1);
+      later(function(){el.className='sent'},600);
+    },t+k*step);
+  });
+  var end=t+cards.length*step+1400;
+  later(function(){
+    fin.got=fin.shown=fin.sum;total.textContent=fin.sum;total.classList.add('done');
+    var b=$('sparks').getBoundingClientRect(),c=center(total,b);
+    burst(c.x,c.y,260,.9);play([523,659,784,1047,1319],.14);
+    [500,900,1300,1900,2500].forEach(function(ms){later(function(){firework();play([988],.1)},ms)});
+  },end);
+  later(function(){total.classList.add('up');$('chips').classList.add('gone');$('cap').classList.add('on')},end+3200);
+}
+
+/* ---- музичний батл ---- */
+var musicShown=null;
+function music(enter){
+  var m=state.music||{},before=enter?null:musicShown,news=0;
+  $('mubox').innerHTML=state.teams.map(function(name,i){
+    var v=m[i]||0,up=before&&v>(before[i]||0);
+    if(up){
+      var t=document.createElement('div');t.className='toast';
+      t.innerHTML='<b>+'+esc(v-(before[i]||0))+'</b><span>'+esc(name)+'</span>';
+      $('toasts4').appendChild(t);news++;
+      setTimeout(function(){t.remove()},3000);
+    }
+    return '<div class="'+(up?'pop':'')+'"><span>'+esc(name)+'</span><b>'+v+'</b><i>усього '+esc(state.totals[i]||0)+'</i></div>';
+  }).join('');
+  musicShown=m;
+  if(news)play([784,1175],.12);
 }
 
 /* ---- що показуємо ---- */
 function render(){
   if(!state)return;
   var v=state.view;
-  var views=['title','profile','eyes','bid','scores','final'];
+  var views=['title','profile','eyes','bid','music','scores','final'];
   if(v==='profile'&&!state.card)v='title';
-  if(v==='eyes'&&!state.eyes)v='title';
   if(views.indexOf(v)<0)v='title';
   var enter=v!==view;view=v;
   document.body.className='v-'+v;
@@ -504,6 +596,7 @@ function render(){
   if(v==='eyes')eyes();
   if(v==='bid')bid();
   if(v==='scores')scores();
+  if(v==='music')music(enter);
   if(v==='final')final(enter);else if(enter)stopFinal();
 }
 
