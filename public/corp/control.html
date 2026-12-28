@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Корпоратив · ведучий</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="theme.css">
+<style>
+*{-webkit-tap-highlight-color:transparent}
+body{font-size:16px;line-height:1.35;font-weight:400;padding-bottom:calc(152px + env(safe-area-inset-bottom))}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:14px 14px 20px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:13px;font-weight:500;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center}
+.sp{flex:1;min-width:0}
+button{font:inherit;font-weight:500;color:var(--ink);background:var(--card2);border:1px solid var(--hair);border-radius:14px;padding:12px 14px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.page{display:none;flex-direction:column;gap:12px}.page.on{display:flex}
+.guest #p-game,.guest #p-eyes,.guest #p-list,.guest #p-tables{display:none}
+.banner{display:none;border:1px solid var(--warn);color:var(--warn);background:rgba(255,177,46,.1);border-radius:14px;padding:10px 12px;font-size:14px}
+.banner.on{display:block}
+.hint{color:var(--muted);font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.seg button{padding:11px 1px;font-size:12px;min-width:0}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* поточний профіль */
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.now{font-style:italic;font-weight:300;font-size:30px;line-height:1;color:var(--green-hi);font-variant-numeric:tabular-nums}
+.name{font-size:38px;overflow-wrap:anywhere}
+.headline{font-size:14px}
+.ref{font-size:13px}
+.flag{font-size:13px;color:var(--muted)}
+.flag.open{color:var(--green-hi)}
+.h{display:flex;gap:10px;border-top:1px solid var(--hair);padding-top:10px;color:var(--muted)}
+.h .p{flex:none;width:44px;font-style:italic;font-weight:300;font-size:17px;font-variant-numeric:tabular-nums}
+.h .tx{flex:1}
+.h.shown{color:var(--ink)}
+.h.shown .p{color:var(--green-hi)}
+.h small{display:block;font-size:11px;color:var(--green-hi)}
+
+/* столи на вкладці гри */
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tables button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:8px}
+.tables b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.tables span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tables button.on{background:var(--green);border-color:var(--green-hi)}
+.tables button.on span{color:var(--ink);font-weight:600}
+
+/* список профілів */
+#list,#people{display:flex;flex-direction:column;gap:8px}
+#list h2{margin-top:6px}
+.item{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px}
+.item .n{flex:none;width:22px;color:var(--muted);font-size:13px;text-align:center}
+.item .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.item b{font-weight:600}
+.item small{font-size:12px;color:var(--muted);font-weight:400}
+.item .mark{flex:none;font-size:12px;color:var(--green-hi)}
+.item.cur{border-color:var(--line)}
+.item.done .t{opacity:.55}
+
+/* вкладка «Столи» */
+#tables{display:flex;flex-direction:column;gap:8px}
+.no{flex:none;width:22px;text-align:center;color:var(--muted)}
+.pt{min-width:84px;text-align:center;font-size:32px;font-variant-numeric:tabular-nums}
+.stepper button{width:64px;font-size:22px}
+.stepper .pt{flex:1}
+input.in{font:inherit;background:var(--card2);color:var(--ink);border:1px solid var(--hair);border-radius:12px;padding:10px;width:100%;min-width:0}
+.danger{background:rgba(255,107,107,.14);border-color:var(--bad);color:var(--bad)}
+
+/* головна кнопка під великим пальцем і вкладки */
+.dock{position:fixed;z-index:3;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));padding:18px 14px 10px;background:linear-gradient(transparent,var(--bg) 45%);display:none}
+.dock.on{display:block}
+.dock button{display:block;width:100%;max-width:492px;margin:0 auto;font-size:19px;font-weight:600;padding:17px 12px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dock button:disabled{opacity:.7}
+nav{position:fixed;z-index:3;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;gap:6px;background:var(--bg);border-top:1px solid var(--hair)}
+nav button{flex:1;background:none;border-color:transparent;font-size:12px;padding:5px 2px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ink);background:var(--card2)}
+.toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--bad);color:#2b1010;font-weight:600;padding:10px 16px;border-radius:12px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:92vw}
+.toast.on{opacity:1}
+.toast.good{background:var(--green-hi);color:#17240a}
+</style>
+</head>
+<body class="guest">
+<div class="grain" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+<main>
+  <div class="banner" id="banner">Ви ще не ведучий. Введіть пароль на вкладці «Ще».</div>
+
+  <section class="page on" id="p-game">
+    <h2>Що на великому екрані</h2>
+    <div class="seg" id="views"></div>
+    <div class="card" id="prof"></div>
+    <div class="row"><button class="sp" id="answer">Відповідь</button><button class="sp" id="unhint">Прибрати підказку</button></div>
+    <div class="card">
+      <h2 id="awardTitle">Хто вгадав</h2>
+      <div class="tables" id="award"></div>
+    </div>
+    <div class="row"><button class="sp" id="prev">← Попередній</button><button class="sp" id="next">Наступний →</button></div>
+    <div class="card">
+      <h2>Посилання на екран для залу</h2>
+      <div class="row"><input class="in" id="url" readonly aria-label="Посилання на екран"><button id="copy">Копіювати</button></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-eyes">
+    <div class="card" id="eyesCard"></div>
+    <div class="row"><button class="sp" id="eyesHide">Сховати фото</button><button class="sp" id="eyesRandom">Випадковий наступний</button></div>
+    <div class="card">
+      <h2 id="eyesTitle">Хто вгадав</h2>
+      <div class="tables" id="eyesAward"></div>
+    </div>
+    <p class="hint">Дотик по імені одразу виводить очі на великий екран. Якщо там «Фото ще немає», оберіть іншу людину.</p>
+    <div id="people"></div>
+  </section>
+
+  <section class="page" id="p-list">
+    <p class="hint">Дотик одразу виводить профіль на великий екран.</p>
+    <div id="list"></div>
+  </section>
+
+  <section class="page" id="p-tables">
+    <div class="card">
+      <h2>Кількість столів</h2>
+      <div class="row stepper"><button id="less" aria-label="Менше столів">−</button><div class="pt display" id="count"></div><button id="more" aria-label="Більше столів">+</button></div>
+    </div>
+    <div id="tables"></div>
+    <p class="hint">Бали нараховуються на вкладках «Гра» та «Очі». Тут кнопки ±100 для поправок і бонусів.</p>
+  </section>
+
+  <section class="page" id="p-more">
+    <div class="card" id="login">
+      <h2>Вхід ведучого</h2>
+      <div class="row"><input class="in" id="pass" type="password" autocomplete="off" placeholder="Пароль" aria-label="Пароль"><button id="join">Увійти</button></div>
+    </div>
+    <div class="card" id="newgame">
+      <h2>Нова гра</h2>
+      <p class="hint">Скине бали, відкриті підказки й фото та назви столів.</p>
+      <button class="danger" id="wipe">Скинути все</button>
+    </div>
+  </section>
+</main>
+
+<div class="dock" id="dock"><button id="main">…</button></div>
+<nav id="nav"></nav>
+<script>
+(function(){
+'use strict';
+var tg=window.Telegram&&Telegram.WebApp;
+if(tg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#2b2928');tg.setBackgroundColor&&tg.setBackgroundColor('#2b2928')}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var API='/api/corp';
+var dev=!(tg&&tg.initData);
+var VIEWS=[['title','Заставка'],['profile','Профіль'],['eyes','Очі'],['scores','Рахунок'],['final','Фінал']];
+// поки летить одна з цих дій, кнопки гри заблоковані, щоб бали не пішли не тому профілю
+var NAV={show:1,hint:1,unhint:1,reveal:1,hide:1,setView:1,eyesShow:1,eyesReveal:1,eyesHide:1,count:1,resetAll:1};
+var st=null,host=null,tab='game',blocked=false,first=true;
+var chain=Promise.resolve(),pending=0,navPending=0,busyAward={},busyEyes={},lastMain=0;
+var seen={}; // кого вже показували з цього телефона, щоб «випадковий» не повторювався
+
+function toast(m,good){var t=$('toast');t.textContent=m;t.className='toast on'+(good?' good':'');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
+
+/* ---- зв'язок: дії йдуть строго по черзі ---- */
+function send(body){
+  var ctl=window.AbortController?new AbortController():null;
+  var to=ctl&&setTimeout(function(){ctl.abort()},10000);
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+    .then(function(r){
+      return r.json().catch(function(){return {}}).then(function(j){
+        if(!r.ok){var e=new Error(j.error||'Помилка '+r.status);e.status=r.status;throw e}
+        return j;
+      });
+    },function(){throw new Error('Немає звʼязку, спробуйте ще раз')})
+    .then(function(j){clearTimeout(to);return j},function(e){clearTimeout(to);throw e});
+}
+function post(action,extra){
+  var nav=NAV[action]===1;
+  pending++;if(nav)navPending++;
+  function done(){pending--;if(nav)navPending--;render()}
+  var out=chain.then(function(){
+    return send(Object.assign({action:action,initData:tg&&tg.initData||'',dev:dev},extra||{}));
+  }).then(function(j){take(j);done();return j},function(e){
+    if(e.status===401){blocked=true;$('banner').textContent='Відкрийте цю сторінку з Telegram-бота @t_games_bot.';$('banner').classList.add('on')}
+    toast(e.message);done();return null;
+  });
+  chain=out;
+  render();
+  return out;
+}
+function take(j){
+  st=j;host=j.admin&&j.host?j.host:null;
+  if(first){first=false;if(!host)go('more')}
+}
+function poll(){
+  if(document.hidden||pending||blocked)return;
+  if(!st){post('whoami');return}
+  fetch(API,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    if(j.v!==undefined&&j.v!==st.v&&!pending)post('whoami');
+  }).catch(function(){});
+}
+
+/* ---- вкладки ---- */
+var TABS=[['game','Гра','<path d="M6 4l13 8-13 8z"/>'],['eyes','Очі','<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],['list','Профілі','<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],['tables','Столи','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'],['more','Ще','<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>']];
+function renderNav(){$('nav').innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>'}).join('')}
+function go(t){
+  tab=t;
+  TABS.forEach(function(x){$('p-'+x[0]).classList.toggle('on',x[0]===t)});
+  renderNav();rDock();window.scrollTo(0,0);
+}
+
+/* ---- відмальовування ---- */
+function primary(){
+  var c=host.card,i=host.idx,n=host.profiles.length;
+  if(st.view!=='profile')return ['Показати профіль залу','show',{idx:i}];
+  if(!c.open&&c.step<host.points.length)return ['Наступна підказка · '+host.points[c.step],'hint'];
+  if(!c.open)return ['Показати відповідь','reveal'];
+  if(i===host.main-1||i===n-1)return ['До фіналу','setView',{view:'final'}];
+  return ['Наступний профіль →','show',{idx:i+1}];
+}
+function eyesPrimary(){
+  var e=host.eyes;
+  if(!e)return ['Випадкова людина','random'];
+  if(st.view!=='eyes')return ['Показати очі на екрані','setView',{view:'eyes'}];
+  if(!e.open)return ['Відкрити фото','eyesReveal'];
+  return ['Випадковий наступний →','random'];
+}
+function randomNext(){
+  var cur=host.eyes?host.eyes.idx:-1;
+  var left=host.people.map(function(p,i){return i}).filter(function(i){return !host.people[i].done&&i!==cur});
+  var fresh=left.filter(function(i){return !seen[i]});
+  var from=fresh.length?fresh:left;
+  if(!from.length){toast('Усіх уже відкривали',true);return}
+  eyesShow(from[Math.floor(Math.random()*from.length)]);
+}
+function eyesShow(i){seen[i]=true;post('eyesShow',{idx:i})}
+function rEyes(){
+  var e=host.eyes,lock=navPending>0;
+  $('eyesCard').innerHTML=e
+    ?'<div class="top"><span class="label">Чиї це очі?</span><span class="now">+'+e.points+'</span></div>'+
+      '<div class="name display">'+esc(e.name)+'</div>'+
+      '<div class="flag'+(e.open?' open':'')+'">'+(e.open?'Фото й імʼя відкриті залу':'Імʼя бачите тільки ви')+
+      (st.view!=='eyes'?' · зараз на екрані «'+viewName(st.view)+'»':'')+'</div>'
+    :'<div class="label">Ще нікого не обрано. Натисніть «Випадкова людина» або оберіть зі списку.</div>';
+  $('eyesHide').disabled=lock||!e||!e.open;
+  $('eyesRandom').disabled=lock;
+  $('eyesTitle').textContent='Хто вгадав'+(e?' · +'+e.points+' (повторний дотик знімає)':'');
+  $('eyesAward').innerHTML=st.teams.map(function(name,t){
+    var got=e?e.awarded[t]:undefined;
+    return '<button data-i="'+t+'" class="'+(got!==undefined?'on':'')+'"'+(lock||!e||busyEyes[t]?' disabled':'')+' aria-pressed="'+(got!==undefined)+'"><b>'+esc(name)+'</b><span>'+(got!==undefined?'✓ +'+got:'разом '+st.totals[t])+'</span></button>';
+  }).join('');
+  $('people').innerHTML=host.people.map(function(p,i){
+    var cur=!!e&&e.idx===i;
+    return '<button class="item'+(cur?' cur':'')+(p.done?' done':'')+'" data-i="'+i+'"'+(lock?' disabled':'')+'><span class="n">'+(i+1)+'</span><span class="t"><b>'+esc(p.name)+'</b></span><span class="mark">'+(p.done?'✓ зіграно':(cur?'зараз':''))+'</span></button>';
+  }).join('');
+}
+function rDock(){
+  var on=!!host&&(tab==='game'||tab==='eyes');
+  $('dock').classList.toggle('on',on);
+  if(!on)return;
+  $('main').textContent=(tab==='eyes'?eyesPrimary():primary())[0];
+  $('main').disabled=navPending>0;
+}
+function viewName(v){var f=VIEWS.filter(function(x){return x[0]===v})[0];return f?f[1]:v}
+function rGame(){
+  var c=host.card,i=host.idx,p=host.profiles[i],n=host.profiles.length,lock=navPending>0;
+  $('views').innerHTML=VIEWS.map(function(v){return '<button data-v="'+v[0]+'" class="'+(st.view===v[0]?'on':'')+'"'+(lock?' disabled':'')+'>'+v[1]+'</button>'}).join('');
+  var num=c.reserve?'Запасний '+(i-host.main+1)+' / '+(n-host.main):'Профіль '+c.num+' / '+c.total;
+  var h='<div class="top"><span class="label">'+num+'</span><span class="now">+'+c.points+'</span></div>'+
+    '<div class="name display">'+esc(p.name)+'</div>'+
+    '<div class="headline">'+esc(p.headline)+'</div>'+
+    '<div class="ref label">'+esc(p.ref)+'</div>'+
+    '<div class="flag'+(c.open?' open':'')+'">'+(c.open?'Відповідь відкрита залу':'Відповідь бачите тільки ви')+
+    (st.view!=='profile'?' · зараз на екрані «'+viewName(st.view)+'»':'')+'</div>';
+  p.hints.forEach(function(t,k){
+    var shown=c.open||k<c.step;
+    h+='<div class="h'+(shown?' shown':'')+'"><span class="p">'+host.points[k]+'</span><span class="tx">'+esc(t)+(shown?'<small>відкрита залу</small>':'')+'</span></div>';
+  });
+  $('prof').innerHTML=h;
+  $('answer').textContent=c.open?'Сховати відповідь':'Відповідь';
+  $('answer').disabled=lock;
+  $('unhint').disabled=lock||c.step<=1;
+  $('prev').disabled=lock||i<=0;
+  $('next').disabled=lock||i>=n-1;
+  $('next').textContent=i===host.main-1?'До запасних →':'Наступний →';
+  $('awardTitle').textContent='Хто вгадав · +'+c.points+' (повторний дотик знімає)';
+  $('award').innerHTML=st.teams.map(function(name,t){
+    var got=c.awarded[t];
+    return '<button data-i="'+t+'" class="'+(got!==undefined?'on':'')+'"'+(lock||busyAward[t]?' disabled':'')+' aria-pressed="'+(got!==undefined)+'"><b>'+esc(name)+'</b><span>'+(got!==undefined?'✓ +'+got:'разом '+st.totals[t])+'</span></button>';
+  }).join('');
+}
+function rList(){
+  var h='';
+  host.profiles.forEach(function(p,i){
+    if(i===0)h+='<h2>Основна гра</h2>';
+    if(i===host.main)h+='<h2>Запасні</h2>';
+    h+='<button class="item'+(i===host.idx?' cur':'')+(p.done?' done':'')+'" data-i="'+i+'"'+(navPending>0?' disabled':'')+'><span class="n">'+(i+1)+'</span><span class="t"><b>'+esc(p.name)+'</b><small>'+esc(p.headline)+'</small></span><span class="mark">'+(p.done?'✓ зіграно':(i===host.idx?'зараз':''))+'</span></button>';
+  });
+  $('list').innerHTML=h;
+}
+function rTables(){
+  var n=st.teams.length;
+  $('count').textContent=n;
+  $('less').disabled=navPending>0||n<=2;
+  $('more').disabled=navPending>0||n>=12;
+  // не перемальовуємо, поки ведучий набирає назву
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tables')&&document.activeElement.tagName==='INPUT')return;
+  $('tables').innerHTML=st.teams.map(function(name,i){
+    return '<div class="card" data-i="'+i+'"><div class="row"><span class="no">'+(i+1)+'</span><input class="in" maxlength="22" value="'+esc(name)+'" aria-label="Назва столу '+(i+1)+'"></div>'+
+      '<div class="row"><button class="sp" data-d="-100">−100</button><div class="pt display">'+st.totals[i]+'</div><button class="sp" data-d="100">+100</button></div></div>';
+  }).join('');
+}
+function render(){
+  if(!st)return;
+  document.body.classList.toggle('guest',!host);
+  $('banner').classList.toggle('on',!host);
+  $('login').style.display=host?'none':'';
+  $('newgame').style.display=host?'':'none';
+  if(host){rGame();rEyes();rList();rTables()}
+  rDock();
+}
+
+/* ---- події ---- */
+function on(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled)fn(b)})}
+function ask(msg,yes){
+  if(!dev&&tg.showConfirm&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.2'))tg.showConfirm(msg,function(ok){if(ok)yes()});
+  else if(confirm(msg))yes();
+}
+on('nav',function(b){go(b.getAttribute('data-t'))});
+on('main',function(){
+  if(Date.now()-lastMain<600)return; // випадковий подвійний дотик не має пропускати підказку
+  lastMain=Date.now();
+  var a=tab==='eyes'?eyesPrimary():primary();
+  if(a[1]==='random')randomNext();else post(a[1],a[2]);
+});
+on('views',function(b){post('setView',{view:b.getAttribute('data-v')})});
+on('answer',function(){post(host.card.open?'hide':'reveal')});
+on('unhint',function(){post('unhint')});
+on('prev',function(){post('show',{idx:host.idx-1})});
+on('next',function(){post('show',{idx:host.idx+1})});
+on('award',function(b){
+  var i=+b.getAttribute('data-i');
+  busyAward[i]=true;
+  post('award',{team:i}).then(function(){delete busyAward[i];render()});
+});
+on('eyesHide',function(){post('eyesHide')});
+on('eyesRandom',randomNext);
+on('eyesAward',function(b){
+  var i=+b.getAttribute('data-i');
+  busyEyes[i]=true;
+  post('eyesAward',{team:i}).then(function(){delete busyEyes[i];render()});
+});
+on('people',function(b){eyesShow(+b.getAttribute('data-i'));window.scrollTo(0,0)});
+on('list',function(b){post('show',{idx:+b.getAttribute('data-i')});go('game')});
+on('tables',function(b){post('adj',{team:+b.closest('[data-i]').getAttribute('data-i'),delta:+b.getAttribute('data-d')})});
+$('tables').addEventListener('change',function(e){
+  if(e.target.tagName!=='INPUT')return;
+  var names=st.teams.slice();names[+e.target.closest('[data-i]').getAttribute('data-i')]=e.target.value;
+  post('names',{names:names});
+});
+$('tables').addEventListener('keydown',function(e){if(e.key==='Enter')e.target.blur()});
+$('tables').addEventListener('focusout',function(){setTimeout(function(){if(host)rTables()},200)});
+on('less',function(){
+  var n=st.teams.length-1;
+  if(st.totals[n])ask('Прибрати «'+st.teams[n]+'» разом з його балами?',function(){post('count',{n:n})});
+  else post('count',{n:n});
+});
+on('more',function(){post('count',{n:st.teams.length+1})});
+on('copy',function(){
+  var u=$('url');
+  function old(){u.select();if(document.execCommand&&document.execCommand('copy'))toast('Скопійовано',true)}
+  if(navigator.clipboard)navigator.clipboard.writeText(u.value).then(function(){toast('Скопійовано',true)},old);else old();
+});
+function join(){
+  var v=$('pass').value.trim();if(!v)return;
+  post('join',{password:v}).then(function(j){if(j&&j.admin){$('pass').value='';$('pass').blur();toast('Тепер ви ведучий',true);go('game')}});
+}
+on('join',join);
+$('pass').addEventListener('keydown',function(e){if(e.key==='Enter')join()});
+on('wipe',function(){ask('Скинути всю гру: бали, підказки, фото та назви столів?',function(){post('resetAll').then(function(j){if(j){seen={};go('game')}})})});
+
+$('url').value=location.origin+'/corp/screen.html';
+renderNav();
+post('whoami');
+setInterval(poll,3000);
+document.addEventListener('visibilitychange',poll);
+})();
+</script>
+</body>
+</html>

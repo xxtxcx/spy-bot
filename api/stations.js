@@ -80,3 +80,7 @@ module.exports = async (req, res) => {
     res.status(400).json({ error: e.message });
   }
 };
+
+// спільне з api/corp.js
+module.exports.redis = redis;
+module.exports.verify = verify;

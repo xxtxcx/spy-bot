@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Біблійний LinkedIn · Різдвяний корпоратив</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<style>
+html,body{height:100%;overflow:hidden}
+body{display:grid;place-items:center}
+.decor{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.decor .fir{transition:width .8s ease,height .8s ease,opacity .8s ease}
+.v-profile .decor .fir.tr,.v-eyes .decor .fir.tr{width:34vmin;height:34vmin}
+.v-profile .decor .fir.br,.v-eyes .decor .fir.br{width:25vmin;height:25vmin}
+.v-profile .decor .fir.tl,.v-eyes .decor .fir.tl{opacity:0}
+.v-profile .decor .fir.left,.v-eyes .decor .fir.left{width:15vmin;height:15vmin}
+.v-scores .decor .fir.tr{width:32vmin;height:32vmin}
+.v-scores .decor .fir.br{width:25vmin;height:25vmin}
+.v-scores .decor .fir.tl{opacity:0}
+.v-scores .decor .fir.left{width:15vmin;height:15vmin}
+
+.stage{position:relative;z-index:2;width:min(100vw,177.78vh);aspect-ratio:16/9;container-type:size;cursor:none}
+.layer{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;display:flex;flex-direction:column}
+.layer.on{opacity:1;visibility:visible;transition:opacity .5s}
+.g{color:var(--green-hi)}
+
+/* афіша */
+.ttl{padding:8cqh 8cqh 4cqh 11cqh}
+.ttl h1{font-size:19cqh;line-height:.98}
+.ttl .sub{font-size:7.6cqh;margin-top:2.6cqh}
+.ttl .info{display:flex;gap:7cqh;margin-top:6cqh}
+.ttl .info .label{font-size:2.4cqh;margin-bottom:.6cqh}
+.ttl .info .val{font-size:4cqh}
+.ttl .rule{width:122cqh;height:.35cqh;background:var(--line);margin-top:auto}
+.ttl .date{font-size:17cqh;margin-top:2cqh;line-height:1.05}
+
+/* профіль */
+.pr{padding:4cqh 8cqh 2.6cqh 10cqh}
+.pr .head{flex:none;height:6cqh;display:flex;align-items:baseline;gap:3cqh;white-space:nowrap}
+.pr .head .display{font-size:4.6cqh}
+.pr .head .label{font-size:2.8cqh}
+/* картка профілю, як у LinkedIn */
+.li{padding:3cqh 12cqh 2.4cqh}
+.li-app{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:2.4cqh;overflow:hidden;background:#f4f2ee;color:#191919;box-shadow:0 2cqh 7cqh rgba(0,0,0,.55);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:400}
+.li-nav{flex:none;height:8cqh;display:flex;align-items:center;gap:1.6cqh;padding:0 2cqh;background:#fff;border-bottom:.2cqh solid #e0dfdc}
+.li-logo{flex:none;width:5cqh;height:5cqh;border-radius:.8cqh;background:#0a66c2;color:#fff;font-weight:700;font-size:3.8cqh;line-height:4.6cqh;text-align:center;letter-spacing:-.04em}
+.li-search{flex:none;width:44cqh;height:5cqh;display:flex;align-items:center;gap:1.2cqh;padding:0 1.6cqh;border-radius:1cqh;background:#eef3f8;color:#666;font-size:2.3cqh;white-space:nowrap}
+.li-search svg{width:2.4cqh;height:2.4cqh;fill:none;stroke:#666;stroke-width:2.4;stroke-linecap:round}
+.li-menu{flex:1;display:flex;justify-content:flex-end;gap:4cqh;color:#666;font-size:1.7cqh}
+.li-menu span{display:flex;flex-direction:column;align-items:center;gap:.3cqh}
+.li-menu svg{width:3.2cqh;height:3.2cqh;fill:currentColor}
+.li-count{flex:none;padding-left:2.4cqh;margin-left:1cqh;border-left:.2cqh solid #e0dfdc;font-size:2.3cqh;font-weight:600;color:#666;white-space:nowrap}
+.li-body{flex:1;min-height:0;display:grid;grid-template-columns:56cqh minmax(0,1fr);gap:2cqh;padding:2cqh}
+.li-card{min-height:0;background:#fff;border:.2cqh solid #e0dfdc;border-radius:1.6cqh;overflow:hidden;position:relative}
+.li-banner{height:18cqh;background:#a0b4b7;position:relative;overflow:hidden}
+.li-banner::before,.li-banner::after{content:"";position:absolute;border-radius:50%}
+.li-banner::before{width:44cqh;height:44cqh;right:-10cqh;top:-24cqh;background:#b4c6c9}
+.li-banner::after{width:30cqh;height:30cqh;left:24cqh;top:8cqh;background:#93aaae}
+.open .li-banner{background:linear-gradient(120deg,#0a66c2,#378fe9)}
+.open .li-banner::before{background:rgba(255,255,255,.16)}
+.open .li-banner::after{background:rgba(0,0,0,.12)}
+.li-ava{position:absolute;left:3cqh;top:4cqh;width:30cqh;height:30cqh;border-radius:50%;border:.8cqh solid #fff;background:#e9e5df;overflow:hidden;z-index:1}
+.li-ava svg,.li-ava img,.li-ava b{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.li-ava svg path,.li-ava svg circle{fill:#b4a99a}
+.li-ava img{object-fit:cover;object-position:50% 30%;opacity:0}
+.li-ava b{display:grid;place-items:center;font-size:15cqh;font-weight:600;color:#fff;background:#0a66c2;opacity:0}
+.open .li-ava.has img{opacity:1;animation:zoom .9s cubic-bezier(.2,1.3,.4,1)}
+.open .li-ava.none b{opacity:1;animation:zoom .9s cubic-bezier(.2,1.3,.4,1)}
+.li-info{padding:18cqh 3cqh 0}
+.li-name{font-size:5.6cqh;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden}
+.li-headline{margin-top:.6cqh;font-size:2.9cqh;line-height:1.35;max-height:8cqh;overflow:hidden}
+.li-loc,.li-con{margin-top:.8cqh;font-size:2.2cqh;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-loc a,.li-con{color:#0a66c2;font-weight:600}
+.li-btns{display:flex;gap:1.2cqh;margin-top:2cqh}
+.li-btn{height:5.4cqh;display:flex;align-items:center;padding:0 1.8cqh;border-radius:3cqh;border:.3cqh solid #0a66c2;color:#0a66c2;font-size:2.2cqh;font-weight:600;white-space:nowrap}
+.li-btn.pri{background:#0a66c2;color:#fff}
+.open .li-btn.pri{background:#057642;border-color:#057642}
+.open .li-name,.open .li-headline{animation:rise .7s ease-out}
+.li-exp{display:flex;flex-direction:column;padding:2cqh 3cqh 1cqh}
+.li-exp h3{flex:none;font-size:3.8cqh;font-weight:600;line-height:1.4}
+.rows{flex:1;min-height:0;display:flex;flex-direction:column}
+.row{flex:1;min-height:0;display:flex;align-items:center;gap:2.6cqh;border-bottom:.2cqh solid #e0dfdc;margin:0 -3cqh;padding:0 3cqh;border-left:.9cqh solid transparent;transition:background .4s,border-color .4s}
+.row:last-child{border-bottom:0}
+.row .logo{flex:none;width:12cqh;height:12cqh;border-radius:1cqh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#e9e5df;color:#8c8c8c;transition:background .4s,color .4s}
+.row .logo b{font-size:3.8cqh;font-weight:700;line-height:1.1}
+.row .logo i{font-style:normal;font-size:1.9cqh}
+.row .main{flex:1;min-width:0}
+.row .t{font-size:4.3cqh;line-height:1.28;max-height:11.2cqh;overflow:hidden;font-weight:600}
+.row .meta{font-size:2.2cqh;color:#666;margin-top:.6cqh;white-space:nowrap}
+.row .skel{display:none}
+.row .skel i{display:block;height:2.6cqh;border-radius:1.3cqh;background:#ebe9e6;margin:1.4cqh 0;width:82%}
+.row .skel i:last-child{width:52%;height:1.8cqh}
+.row:not(.seen) .t,.row:not(.seen) .meta{display:none}
+.row:not(.seen) .skel{display:block}
+.row.seen .logo{background:#56687a;color:#fff}
+.row.cur{background:#eef3f8;border-left-color:#0a66c2}
+.row.cur .logo{background:#0a66c2;color:#fff}
+.row.in .t{animation:slide .7s ease-out}
+
+.strip{flex:none;height:14cqh;display:grid;gap:1cqh 1.2cqh;align-content:end;padding-right:18cqh;padding-top:1.6cqh}
+.chip{height:5.6cqh;min-width:0;display:flex;align-items:center;gap:1cqh;padding:0 1.6cqh;border-radius:3cqh;background:var(--card2);font-size:2.5cqh;transition:background .4s}
+.chip .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .s{flex:none;font-weight:500;font-size:2.9cqh;font-variant-numeric:tabular-nums}
+.chip .d{flex:none;font-weight:600;color:var(--green-hi)}
+.chip.got{background:var(--green)}
+.chip.got .d{color:var(--ink)}
+.chip.pop{animation:pop .9s ease-out}
+
+.toasts{position:absolute;left:0;right:0;bottom:17cqh;display:flex;justify-content:center;flex-wrap:wrap;gap:3cqh;z-index:5;pointer-events:none}
+.toast{padding:1.4cqh 4cqh 2cqh;border-radius:3cqh;background:rgba(30,28,27,.95);border:.35cqh solid var(--green-hi);text-align:center;box-shadow:0 2cqh 6cqh rgba(0,0,0,.6);animation:toast 3s ease forwards}
+.toast b{display:block;font-style:italic;font-weight:300;font-size:14cqh;line-height:1.05;color:var(--green-hi);padding-right:.1em}
+.toast span{display:block;font-size:3.6cqh;white-space:nowrap}
+
+/* чиї це очі */
+.ey .head{height:11cqh}
+.ey .head .display{font-size:8.6cqh;line-height:1.15}
+.ey .head .label{font-size:3.4cqh;color:var(--green-hi);font-weight:500}
+.eyesbox{flex:1;min-height:0;position:relative}
+.photos{position:absolute;left:112cqh;bottom:7cqh;font:400 2.3cqh var(--font);color:var(--muted);background:var(--card);border:.2cqh solid var(--hair);border-radius:3cqh;padding:1cqh 2.4cqh;cursor:pointer}
+.photos:hover{color:var(--ink);background:var(--card2)}
+
+/* рахунок */
+.sc{padding:5cqh 8cqh 5cqh 10cqh}
+.sc h2{flex:none;font-size:11cqh;line-height:1.1;margin-bottom:4cqh}
+.board{flex:1;min-height:0;position:relative;width:126cqh}
+.board.two{width:100%}
+.tr{position:absolute;display:flex;align-items:center;gap:2.4cqh;transition:left 1s cubic-bezier(.4,.1,.2,1),top 1s cubic-bezier(.4,.1,.2,1);padding-bottom:.4cqh}
+.tr::before,.tr::after{content:"";position:absolute;left:0;bottom:0;height:.3cqh}
+.tr::before{right:0;background:var(--hair)}
+.tr::after{width:var(--w,0%);height:.7cqh;bottom:-.2cqh;background:var(--green-hi);border-radius:1cqh;transition:width 1.2s cubic-bezier(.3,.7,.2,1)}
+.tr .rk{flex:none;width:8cqh;font-size:6.4cqh;color:var(--muted);line-height:1.1}
+.tr .n{flex:1;min-width:0;font-size:5cqh;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .s{flex:none;font-size:8cqh;line-height:1.1;font-variant-numeric:tabular-nums;padding-right:.12em}
+.tr.top .rk,.tr.top .s{color:var(--green-hi)}
+.board.two .tr .n{font-size:4cqh}
+.board.two .tr .s{font-size:7cqh}
+
+/* одне тіло */
+.fin{align-items:center;text-align:center;padding-top:7cqh}
+.fin h2{font-size:14cqh;line-height:1.1}
+.fin .total{position:absolute;left:0;right:0;top:26cqh;font-size:30cqh;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.fin .total.done{color:var(--green-hi);animation:pop 1s ease-out}
+.fin .chips{position:absolute;left:20cqh;right:20cqh;top:64cqh;display:flex;flex-wrap:wrap;justify-content:center;gap:2cqh}
+.fin .chips div{min-width:22cqh;max-width:32cqh;padding:1cqh 2.4cqh;border-radius:2cqh;background:var(--card2);transition:transform 1.3s cubic-bezier(.6,0,.8,.4),opacity .4s 1s;animation:rise .5s ease-out backwards}
+.fin .chips span{display:block;font-size:2.6cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin .chips b{display:block;font-style:italic;font-weight:300;font-size:6cqh;line-height:1.1}
+.fin .cap{position:absolute;left:0;right:0;top:62cqh;opacity:0;transform:translateY(2cqh);transition:opacity 1s,transform 1s}
+.fin .cap.on{opacity:1;transform:none}
+.fin .cap p{font-size:5.2cqh}
+.fin .cap .rule{width:60cqh;height:.35cqh;background:var(--line);margin:3cqh auto}
+.fin .cap .verse{font-size:8cqh;color:var(--green-hi)}
+
+.wait{position:absolute;inset:0;display:grid;place-items:center;font-size:8cqh;color:var(--muted)}
+.off{position:fixed;left:1.2vw;bottom:1.2vh;z-index:9;font-size:1.8vh;color:var(--warn);display:none}
+.off.on{display:block}
+.snd{position:fixed;right:1.2vw;bottom:1.2vh;z-index:9;width:3.2vh;height:3.2vh;opacity:.45;cursor:pointer;border:0;background:none;color:#fff}
+.snd svg{width:100%;height:100%;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.snd.on{display:none}
+
+@keyframes rise{from{opacity:0;transform:translateY(2cqh)}}
+@keyframes slide{from{opacity:0;transform:translateX(4cqh)}}
+@keyframes zoom{from{opacity:0;transform:scale(.3)}}
+@keyframes pop{35%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes toast{0%{opacity:0;transform:translateY(5cqh) scale(.6)}12%{opacity:1;transform:translateY(0) scale(1.08)}18%{transform:scale(1)}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6cqh)}}
+</style>
+</head>
+<body class="v-title">
+<div class="grain" aria-hidden="true"></div>
+<div class="decor" id="decor" aria-hidden="true"></div>
+<main class="stage">
+  <section class="layer ttl" id="Ltitle">
+    <h1 class="display">Біблійний<br>LinkedIn</h1>
+    <div class="display sub">Різдвяний корпоратив</div>
+    <div class="info">
+      <div><div class="label">Гра</div><div class="val">Вгадайте, чий це профіль</div></div>
+      <div><div class="label">Бали</div><div class="val">Що раніше, то більше</div></div>
+    </div>
+    <div class="rule"></div>
+    <div class="display date">28 грудня</div>
+    <button class="photos" id="photos" type="button" hidden>Фото (0)</button>
+  </section>
+
+  <section class="layer li" id="Lprofile">
+    <div class="li-app">
+      <div class="li-nav">
+        <span class="li-logo">in</span>
+        <span class="li-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500L21 21"/></svg>Біблійний пошук</span>
+        <span class="li-menu"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Головна</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zm8 1a3 3 0 100-6 3 3 0 000 6zM2 21v-2c0-3 3-5 7-5s7 2 7 5v2zm16 0v-2c0-1.6-.6-3-1.7-4 3 0 5.700 1.5 5.700 4v2z"/></svg>Мережа</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6a2 2 0 012 2v2h4v14H3V7h4V5a2 2 0 012-2zm0 4h6V5H9z"/></svg>Вакансії</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4z"/></svg>Чати</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 017 7v6l2 3H3l2-3V9a7 7 0 017-7zm-2 18h4a2 2 0 01-4 0z"/></svg>Сповіщення</span></span>
+        <span class="li-count" id="num"></span>
+      </div>
+      <div class="li-body">
+        <div class="li-card" id="who">
+          <div class="li-banner"></div>
+          <div class="li-ava" id="ava"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="40" r="19"/><path d="M13 100c0-23 16-36 37-36s37 13 37 36z"/></svg><img id="photo" alt=""><b id="letter"></b></div>
+          <div class="li-info">
+            <div class="li-name fit" id="name">Користувач LinkedIn</div>
+            <div class="li-headline fit" id="headline"></div>
+            <div class="li-loc"><span id="ref">Близький Схід</span> · <a>Контактна інформація</a></div>
+            <div class="li-con">500+ контактів</div>
+            <div class="li-btns"><span class="li-btn pri" id="btn">+ Встановити контакт</span><span class="li-btn">Повідомлення</span></div>
+          </div>
+        </div>
+        <div class="li-card li-exp">
+          <h3>Досвід</h3>
+          <div class="rows" id="rows">
+        <div class="row"><div class="logo"><b>1000</b><i>балів</i></div><div class="main"><div class="t fit"></div><div class="meta">Повна зайнятість · Близький Схід</div><div class="skel"><i></i><i></i></div></div></div>
+        <div class="row"><div class="logo"><b>700</b><i>балів</i></div><div class="main"><div class="t fit"></div><div class="meta">Повна зайнятість · Близький Схід</div><div class="skel"><i></i><i></i></div></div></div>
+        <div class="row"><div class="logo"><b>400</b><i>балів</i></div><div class="main"><div class="t fit"></div><div class="meta">Повна зайнятість · Близький Схід</div><div class="skel"><i></i><i></i></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="strip" id="strip"></div>
+    <div class="toasts" id="toasts"></div>
+  </section>
+
+  <section class="layer pr ey" id="Leyes">
+    <div class="head"><span class="display">Чиї це очі?</span><span class="label">500 балів</span></div>
+    <div class="eyesbox" id="eyesbox"></div>
+    <div class="strip" id="strip2"></div>
+    <div class="toasts" id="toasts2"></div>
+  </section>
+
+  <section class="layer sc" id="Lscores">
+    <h2 class="display">Рахунок столів</h2>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="layer fin" id="Lfinal">
+    <h2 class="display">Одне тіло</h2>
+    <div class="display total" id="total">0</div>
+    <div class="chips" id="chips"></div>
+    <div class="cap" id="cap">
+      <p>Усі столи — одна команда. Багато членів, одне тіло</p>
+      <div class="rule"></div>
+      <div class="display verse">1 Кор. 12:12</div>
+    </div>
+  </section>
+
+  <div class="wait display" id="wait">Біблійний LinkedIn…</div>
+</main>
+<div class="off" id="off">Немає зв'язку</div>
+<button class="snd" id="snd" aria-label="Увімкнути звук"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg></button>
+<script src="fir.js"></script>
+<script src="eyes.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+if(window.Fir)Fir.decorate($('decor'));
+
+var state=null,view='',busy=false,fails=0,sound=false,ac=null;
+var seen={num:null,open:false,hints:0,awarded:{}};
+var stripShown={},boardShown=[],finTimers=[],finSum=null;
+var seenEyes={idx:null,open:false,awarded:{}};
+var E=window.Eyes;
+if(E)E.mount($('eyesbox'));
+
+/* зменшує шрифт, поки текст не влізе у свій блок */
+function fit(el){
+  el.style.fontSize='';
+  var s=parseFloat(getComputedStyle(el).fontSize),min=s*.45,g=0;
+  while((el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+2)&&s>min&&g++<30){s*=.94;el.style.fontSize=s+'px'}
+}
+function refit(){Array.prototype.forEach.call(document.querySelectorAll('.fit'),fit)}
+
+/* число, що «докручується» до нового значення */
+function count(el,to,ms){
+  var from=+el.textContent||0;
+  if(el._raf)cancelAnimationFrame(el._raf);
+  clearTimeout(el._end);
+  if(from===to){el.textContent=to;return}
+  var t0=performance.now();
+  (function step(now){
+    var k=Math.max(0,Math.min(1,((now||t0)-t0)/ms));k=1-Math.pow(1-k,3);
+    el.textContent=Math.round(from+(to-from)*k);
+    if(k<1)el._raf=requestAnimationFrame(step);
+  })(t0);
+  /* якщо вкладка не малюється, все одно показуємо кінцеве значення */
+  el._end=setTimeout(function(){cancelAnimationFrame(el._raf);el.textContent=to},ms+100);
+}
+function again(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+
+/* ---- профіль ---- */
+var portraits={};
+function portrait(a){
+  var img=$('photo'),ava=$('ava');
+  ava.classList.remove('has','none');
+  $('letter').textContent=a.name.charAt(0);
+  if(!a.img){ava.classList.add('none');return}
+  img.onload=function(){ava.classList.remove('none');ava.classList.add('has')};
+  img.onerror=function(){ava.classList.add('none')};
+  if(img.getAttribute('src')===a.img&&img.complete&&img.naturalWidth)ava.classList.add('has');
+  else img.src=a.img;
+}
+/* портрети вантажимо наперед, щоб відкривалися миттєво */
+for(var k=0;k<25;k++)portraits[k]=new Image(),portraits[k].src='avatars/'+(k<10?'0':'')+k+'.jpg';
+function profile(){
+  var c=state.card,same=seen.num===c.num,a=c.answer;
+  $('num').textContent=c.reserve?'Запасний профіль':'Профіль '+c.num+' з '+c.total;
+
+  var who=$('who'),changed=!same||seen.open!==c.open;
+  if(changed){
+    who.classList.remove('open');void who.offsetWidth;
+    if(c.open&&a){
+      portrait(a);
+      who.classList.add('open');
+      $('name').textContent=a.name;
+      $('headline').textContent=a.headline;
+      $('ref').textContent=a.ref;
+      $('btn').textContent='✓ Вгадано';
+      if(same)play([523,659,784,1047],.13);
+    }else{
+      $('name').textContent='Користувач LinkedIn';
+      $('headline').textContent='Профіль приховано. Хто це?';
+      $('ref').textContent='Близький Схід';
+      $('btn').textContent='+ Встановити контакт';
+    }
+  }
+
+  Array.prototype.forEach.call($('rows').children,function(row,i){
+    var t=row.querySelector('.t'),has=i<c.hints.length,text=has?c.hints[i]:'';
+    var fresh=has&&(!row.classList.contains('seen')||!same);
+    if(!same)row.classList.remove('seen','in');
+    row.classList.toggle('seen',has);
+    row.classList.toggle('cur',i===c.step-1);
+    if(t.textContent!==text){t.textContent=text;if(has)fit(t)}
+    if(!has)row.classList.remove('in');
+    else if(fresh)again(row,'in');
+  });
+  if(same&&c.hints.length>seen.hints&&!c.open)play([660],.2);
+
+  strip($('strip'),$('toasts'),c.awarded||{},same,seen.awarded);
+  seen={num:c.num,open:c.open,hints:c.hints.length,awarded:c.awarded||{}};
+  if(changed){fit($('name'));fit($('headline'))}
+}
+function strip(box,toasts,aw,same,before){
+  var n=state.teams.length,news=0;
+  box.style.gridTemplateColumns='repeat('+(n>6?Math.ceil(n/2):n)+',minmax(0,1fr))';
+  box.innerHTML=state.teams.map(function(name,i){
+    var got=aw[i]!==undefined,total=state.totals[i]||0;
+    var pop=stripShown[i]!==undefined&&stripShown[i]!==total;
+    return '<div class="chip'+(got?' got':'')+(pop?' pop':'')+'"><span class="n">'+esc(name)+'</span>'+'<span class="s">'+esc(total)+'</span></div>';
+  }).join('');
+  stripShown={};state.totals.forEach(function(v,i){stripShown[i]=v});
+  if(!same)return;
+  Object.keys(aw).forEach(function(i){
+    if(before[i]!==undefined||state.teams[i]===undefined)return;
+    var t=document.createElement('div');t.className='toast';
+    t.innerHTML='<b>+'+esc(aw[i])+'</b><span>'+esc(state.teams[i])+'</span>';
+    toasts.appendChild(t);news++;
+    setTimeout(function(){t.remove()},3000);
+  });
+  if(news)play([784,1175],.12);
+}
+
+/* ---- чиї це очі ---- */
+function eyes(){
+  var y=state.eyes,same=seenEyes.idx===y.idx,aw=y.awarded||{};
+  if(E)E.show(y);
+  if(same&&y.open&&!seenEyes.open)play([523,659,784,1047],.13);
+  strip($('strip2'),$('toasts2'),aw,same,seenEyes.awarded);
+  seenEyes={idx:y.idx,open:y.open,awarded:aw};
+}
+
+/* ---- рахунок ---- */
+function scores(){
+  var n=state.teams.length,two=n>6,per=two?Math.ceil(n/2):n,box=$('board');
+  box.classList.toggle('two',two);
+  if(box.children.length!==n){
+    boardShown=[];
+    box.innerHTML=state.teams.map(function(){return '<div class="tr"><span class="display rk"></span><span class="n"></span><span class="display s">0</span></div>'}).join('');
+  }
+  var t=state.totals,max=Math.max.apply(null,t.concat(1));
+  var order=t.map(function(v,i){return i}).sort(function(a,b){return t[b]-t[a]||a-b});
+  var rowH=Math.min(100/per,18);
+  order.forEach(function(i,k){
+    var el=box.children[i],col=two&&k>=per?1:0,row=two?k-col*per:k;
+    el.style.width=two?'calc(50% - 4cqh)':'100%';
+    el.style.left=col?'calc(50% + 4cqh)':'0';
+    el.style.top=(row*rowH)+'%';el.style.height=rowH+'%';
+    el.style.setProperty('--w',(Math.max(0,t[i])/max*100)+'%');
+    el.classList.toggle('top',t[i]>0&&t[i]===max);
+    el.children[0].textContent=k+1;
+    el.children[1].textContent=state.teams[i];
+    var s=el.children[2];
+    if(boardShown[i]!==t[i]){boardShown[i]=t[i];count(s,t[i],1200)}
+  });
+}
+
+/* ---- одне тіло ---- */
+function sum(){return state.totals.reduce(function(a,b){return a+b},0)}
+function stopFinal(){finTimers.forEach(clearTimeout);finTimers=[];finSum=null}
+function final(enter){
+  var total=$('total'),s=sum();
+  if(!enter){
+    if(finSum!==null&&finSum!==s){finSum=s;count(total,s,900)}
+    else finSum=s;
+    return;
+  }
+  stopFinal();finSum=s;
+  if(total._raf)cancelAnimationFrame(total._raf);
+  clearTimeout(total._end);
+  total.textContent='0';total.classList.remove('done');
+  $('cap').classList.remove('on');
+  $('chips').innerHTML=state.teams.map(function(name,i){
+    return '<div style="animation-delay:'+(i*.08)+'s"><span>'+esc(name)+'</span><b>'+esc(state.totals[i]||0)+'</b></div>';
+  }).join('');
+  finTimers.push(setTimeout(function(){
+    var to=total.getBoundingClientRect(),x=to.left+to.width/2,y=to.top+to.height/2;
+    Array.prototype.forEach.call($('chips').children,function(el){
+      var r=el.getBoundingClientRect();
+      el.style.animation='none';
+      el.style.transform='translate('+(x-r.left-r.width/2)+'px,'+(y-r.top-r.height/2)+'px) scale(.3)';
+      el.style.opacity='0';
+    });
+    finTimers.push(setTimeout(function(){count(total,finSum,1800);play([392,523,659],.2)},800));
+    finTimers.push(setTimeout(function(){total.classList.add('done');$('cap').classList.add('on');play([523,659,784,1047,1319],.14)},2800));
+  },2200));
+}
+
+/* ---- що показуємо ---- */
+function render(){
+  if(!state)return;
+  var v=state.view;
+  var views=['title','profile','eyes','scores','final'];
+  if(v==='profile'&&!state.card)v='title';
+  if(v==='eyes'&&!state.eyes)v='title';
+  if(views.indexOf(v)<0)v='title';
+  var enter=v!==view;view=v;
+  document.body.className='v-'+v;
+  views.forEach(function(k){$('L'+k).classList.toggle('on',k===v)});
+  if(v==='profile')profile();
+  if(v==='eyes')eyes();
+  if(v==='scores')scores();
+  if(v==='final')final(enter);else if(enter)stopFinal();
+}
+
+/* ---- звук і повний екран ---- */
+function init(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function play(notes,gap){
+  if(!sound||!ac)return;
+  notes.forEach(function(f,i){
+    var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;
+    o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.47);
+  });
+}
+$('snd').onclick=function(){init();sound=true;this.classList.add('on');play([880],.1)};
+document.addEventListener('keydown',function(e){
+  /* не заважаємо полям вводу оверлею та гарячим клавішам браузера */
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target&&(e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;
+  if((e.code==='KeyP'||e.key==='p'||e.key==='P')&&E&&!e.repeat){e.preventDefault();E.setup();return}
+  if(e.code==='KeyF'||e.key==='f'||e.key==='F'){
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});
+  }
+});
+/* кнопка «Фото (N)» на заставці */
+function photos(){if(E){$('photos').hidden=false;$('photos').textContent='Фото ('+E.count()+')'}}
+$('photos').onclick=function(){this.blur();if(E)E.setup()};
+photos();setInterval(photos,3000);
+window.addEventListener('resize',refit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',refit);
+
+/* ---- синхронізація ---- */
+function poll(){
+  if(busy)return;busy=true;
+  fetch('/api/corp',{cache:'no-store'}).then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    return r.json();
+  }).then(function(j){
+    busy=false;fails=0;$('off').classList.remove('on');
+    if(!state||j.v!==state.v){state=j;$('wait').style.display='none';render()}
+  }).catch(function(){
+    busy=false;if(++fails>=4)$('off').classList.add('on');
+  });
+}
+poll();setInterval(poll,1500);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+/* Стиль запрошення «Різдвяний корпоратив»: графіт із зерном, тонкий білий курсив, хвоя. */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,200;1,300;1,400&display=swap');
+:root{
+  --bg:#2b2928;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.11);
+  --line:rgba(255,255,255,.85);--hair:rgba(255,255,255,.18);
+  --ink:#fff;--muted:#a9a6a3;--green:#6f9e2e;--green-hi:#a5d05a;--warn:#ffb12e;--bad:#ff6b6b;
+  --font:"e-Ukraine","Montserrat",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:300}
+/* зерно й ледь помітні діагоналі, як на запрошенні */
+.grain{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(101deg,transparent 0 17.9%,rgba(255,255,255,.05) 18% 18.12%,transparent 18.22%),
+    linear-gradient(64deg,transparent 0 71.9%,rgba(255,255,255,.045) 72% 72.12%,transparent 72.22%),
+    linear-gradient(163deg,transparent 0 55.9%,rgba(255,255,255,.04) 56% 56.12%,transparent 56.22%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.display{font-style:italic;font-weight:200;letter-spacing:-.01em;line-height:1}
+.label{color:var(--muted);font-weight:400}
