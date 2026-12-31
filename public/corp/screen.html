@@ -10,7 +10,7 @@ html,body{height:100%;overflow:hidden}
 body{display:grid;place-items:center}
 .decor{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .decor .garland{opacity:.95}
-.v-profile .decor .garland,.v-eyes .decor .garland,.v-bid .decor .garland,.v-music .decor .garland,.v-scores .decor .garland{height:5vh;opacity:.55}
+.v-rebus .decor .garland,.v-profile .decor .garland,.v-eyes .decor .garland,.v-bid .decor .garland,.v-music .decor .garland,.v-scores .decor .garland{height:5vh;opacity:.55}
 
 .stage{position:relative;z-index:2;width:min(100vw,177.78vh);aspect-ratio:16/9;container-type:size;cursor:none}
 .layer{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;display:flex;flex-direction:column}
@@ -109,6 +109,13 @@ body{display:grid;place-items:center}
 .eyesbox{flex:1;min-height:0;position:relative}
 .photos{position:absolute;left:50%;transform:translateX(-50%);bottom:5cqh;font:400 2.3cqh var(--font);color:var(--muted);background:var(--card);border:.2cqh solid var(--hair);border-radius:3cqh;padding:1cqh 2.4cqh;cursor:pointer}
 .photos:hover{color:var(--ink);background:var(--card2)}
+
+/* біблійний ребус */
+.rb .head{height:15cqh}
+.rbtime{position:absolute;right:4cqh;top:4cqh;font-size:13cqh;line-height:1;font-variant-numeric:tabular-nums;z-index:2}
+.rbtime.low{color:var(--bad)}
+.rbbox{flex:1;min-height:0;position:relative}
+.rbbox img{position:absolute;inset:0;margin:auto;max-width:92%;max-height:100%;border-radius:2cqh;box-shadow:0 2cqh 6cqh rgba(0,0,0,.5)}
 
 /* вірю — не вірю */
 .bd .head{height:8cqh}
@@ -238,6 +245,14 @@ body{display:grid;place-items:center}
     <div class="eyesbox" id="eyesbox"><div class="wait display" id="eyesWait">Зараз зʼявляться очі…</div></div>
     <div class="strip" id="strip2"></div>
     <div class="toasts" id="toasts2"></div>
+  </section>
+
+  <section class="layer pr ey rb" id="Lrebus">
+    <div class="head"><span class="display">Напис на стіні</span><span class="label">Біблійний ребус · 500 балів</span></div>
+    <div class="display rbtime" id="rbtime"></div>
+    <div class="rbbox"><img id="rbimg" alt="Ребус" hidden><div class="wait display" id="rbWait">Зараз зʼявиться ребус…</div></div>
+    <div class="strip" id="strip5"></div>
+    <div class="toasts" id="toasts5"></div>
   </section>
 
   <section class="layer pr ey bd" id="Lbid">
@@ -403,6 +418,28 @@ function eyes(){
   strip($('strip2'),$('toasts2'),aw,same,seenEyes.awarded);
   seenEyes={idx:y.idx,open:y.open,awarded:aw};
 }
+
+/* ---- біблійний ребус ---- */
+var seenRebus={idx:null,awarded:{}},rebusImages=[];
+for(var r=1;r<=10;r++)rebusImages[r]=new Image(),rebusImages[r].src='rebus/'+r+'.jpg';
+function rebusTime(){
+  var b=state&&state.rebus,el=$('rbtime');
+  if(!b){el.textContent='';return}
+  var sec=Math.max(0,Math.ceil(Math.min(b.ms,b.endsAt-(Date.now()+skew))/1000));
+  el.textContent=sec;el.classList.toggle('low',sec<=5);
+}
+function rebus(){
+  var b=state.rebus,img=$('rbimg');
+  $('rbWait').style.display=b?'none':'';
+  img.hidden=!b;
+  rebusTime();
+  if(!b){strip($('strip5'),$('toasts5'),{},false,{});seenRebus={idx:null,awarded:{}};return}
+  var same=seenRebus.idx===b.idx,aw=b.awarded||{},src='rebus/'+(b.idx+1)+'.jpg';
+  if(img.getAttribute('src')!==src)img.src=src;
+  strip($('strip5'),$('toasts5'),aw,same,seenRebus.awarded);
+  seenRebus={idx:b.idx,awarded:aw};
+}
+setInterval(function(){if(view==='rebus')rebusTime()},200);
 
 /* ---- вірю — не вірю ---- */
 var skew=-1e12,seenBid={round:null,awarded:{}},bidKey='',bidTick=null;
@@ -578,7 +615,7 @@ function music(enter){
 function render(){
   if(!state)return;
   var v=state.view;
-  var views=['title','profile','eyes','bid','music','scores','final'];
+  var views=['title','profile','eyes','rebus','bid','music','scores','final'];
   if(v==='profile'&&!state.card)v='title';
   if(views.indexOf(v)<0)v='title';
   var enter=v!==view;view=v;
@@ -586,6 +623,7 @@ function render(){
   views.forEach(function(k){$('L'+k).classList.toggle('on',k===v)});
   if(v==='profile')profile();
   if(v==='eyes')eyes();
+  if(v==='rebus')rebus();
   if(v==='bid')bid();
   if(v==='scores')scores();
   if(v==='music')music(enter);
