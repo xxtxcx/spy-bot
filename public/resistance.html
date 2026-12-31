@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Опір</title>
+<script src="resistance-lore.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Russo+One&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -81,7 +82,7 @@
   .rej.last { color: #ff8a80; }
   .phase { text-align: center; }
   .phase .head { font-size: 21px; line-height: 1.2; }
-  .phase div:not(.head) { font-size: 15px; color: var(--hint); }
+  
 
   /* гравці */
   .grid { flex: 1; min-height: 130px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(52px, 84px); gap: 6px; align-content: center; align-content: safe center; }
@@ -135,7 +136,7 @@
   .cols > div + div h2 { background: var(--red); }
   .cols p { margin: 0; padding: 7px 8px; background: var(--panel); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mcards { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .mc { width: 100px; height: 146px; border-radius: 12px; border: 4px solid #e9eef2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-family: var(--head); font-size: 15px; text-transform: uppercase; background: linear-gradient(#2f8cff, #0b3579); animation: flip .45s both; }
+  .mc { width: 100px; text-align: center; height: 146px; border-radius: 12px; border: 4px solid #e9eef2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-family: var(--head); font-size: 15px; text-transform: uppercase; background: linear-gradient(#2f8cff, #0b3579); animation: flip .45s both; }
   .mc.bad { background: linear-gradient(#ff4d4d, #6d0b12); }
   .mc svg { width: 62px; height: 62px; }
   .late { animation: show .3s both; }
@@ -144,6 +145,11 @@
   @keyframes show { from { opacity: 0; visibility: hidden; } }
   @media (prefers-reduced-motion: reduce) { .mc { animation-name: show; } }
 
+  .story { width: 100%; max-width: 440px; text-align: left; display: flex; flex-direction: column; gap: 14px; }
+  .story h2 { margin-bottom: 2px; }
+  .story p { margin: 0; font-size: 17px; }
+  .brief { font-size: 14px; color: var(--hint); }
+  .flavor { max-width: 340px; margin: 0; font-size: 17px; }
   .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: flex; align-items: flex-end; z-index: 50; }
   .sheet { background: #101a29; border-top: 3px solid var(--cyan); width: 100%; max-width: 520px; margin: 0 auto; padding: 18px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
 </style>
@@ -237,6 +243,13 @@ function avatar(p, size) {
 }
 const names = (v, list) => list.map((i) => esc(v.players[i].name)).join(", ");
 
+// ---------- історія світу ----------
+function showStory() {
+  showOverlay(`<div class="big">Пʼять ночей</div><div class="hazard" style="width:100%;max-width:440px"></div>
+    <div class="story">${LORE.story.map(([title, text]) => `<div><h2>${title}</h2><p>${text}</p></div>`).join("")}</div>
+    <button id="ok">Зрозуміло</button>`);
+}
+
 // ---------- вхід і лобі ----------
 function home(message) {
   lastRendered = "";
@@ -247,7 +260,9 @@ function home(message) {
     <div class="spacer"></div>
     <div class="logo">Опір</div>
     <div class="hazard"></div>
-    <div class="hint center">5–10 гравців в одній кімнаті. Опір виконує місії, а шпигуни їх тихо зривають. Говорите вголос, а ролі, голоси й карти місій тут.</div>
+    <div class="head center" style="font-size:17px;color:var(--cyan)">${LORE.tagline}</div>
+    <button class="sec" id="story">Історія світу</button>
+    <div class="hint center">5–10 гравців в одній кімнаті. Ячейка Опору йде на операції проти ОКА, а агенти всередині неї тихо їх зривають. Говорите вголос, а ролі, голоси й дії на операціях тут.</div>
     <input id="name" placeholder="Твоє імʼя" maxlength="20" value="${esc(saved)}" autocomplete="off">
     <button id="create">Створити кімнату</button>
     <div class="hint center">або</div>
@@ -259,6 +274,7 @@ function home(message) {
     try { $("#err").textContent = ""; const v = await fn(); setCode(v.code); view = v; render(); }
     catch (e) { $("#err").textContent = e.message; }
   };
+  $("#story").onclick = showStory;
   $("#create").onclick = () => run(() => api({ action: "create", name: name() }));
   $("#join").onclick = () => run(() => {
     const c = $("#code").value.trim().toUpperCase();
@@ -271,22 +287,24 @@ function lobby(v) {
   const n = v.players.length;
   app.className = "";
   app.innerHTML = `
-    <h1>Збір загону</h1>
+    <h1>Збір ячейки</h1>
+    <button class="sec" id="story">Історія світу · прочитайте вголос</button>
     <div class="code">${esc(v.code)}</div>
     <h2>За столом: ${n}${v.spyCount ? ` · опір ${n - v.spyCount}, шпигуни ${v.spyCount}` : ""}</h2>
-    <div class="hint">Порядок має збігатися з тим, як ви сидите (за годинниковою стрілкою): так передається лідерство.</div>
+    <div class="hint">Порядок має збігатися з тим, як ви сидите (за годинниковою стрілкою): так передається командування.</div>
     <div class="plist">${v.players.map((p) => `<div class="pl ${p.i === v.me ? "me" : ""}">${avatar(p, 46)}<span class="nm">${p.i + 1}. ${esc(p.name)}${p.host ? " 👑" : ""}</span>
       ${v.host ? `<button class="small" data-up="${p.i}" aria-label="Пересунути ${esc(p.name)} вище">↑</button>` : ""}
       ${v.host && p.i !== v.me ? `<button class="small" data-kick="${p.i}" aria-label="Прибрати ${esc(p.name)}">✕</button>` : ""}</div>`).join("")}</div>
     <div class="spacer"></div>
     ${v.host
-      ? `<label class="opt"><input type="checkbox" id="inq" ${v.inquisitorOn ? "checked" : ""}> Жетон Інквізитора (радять від 7 гравців)</label>`
-      : `<div class="hint">Інквізитор: ${v.inquisitorOn ? "у грі" : "без нього"}</div>`}
+      ? `<label class="opt"><input type="checkbox" id="inq" ${v.inquisitorOn ? "checked" : ""}> Сканер (Інквізитор), радять від 7 гравців</label>`
+      : `<div class="hint">Сканер: ${v.inquisitorOn ? "у грі" : "без нього"}</div>`}
     <div class="err" id="err">${esc(error)}</div>
     ${v.host
       ? `<button id="start" ${n < 5 ? "disabled" : ""}>${n < 5 ? "Потрібно мінімум 5 гравців" : "Роздати ролі"}</button>`
       : `<div class="hint center">Чекаємо, поки хост роздасть ролі…</div>`}
     <button class="sec" id="leave">Вийти</button>`;
+  $("#story").onclick = showStory;
   $("#leave").onclick = () => { api({ action: "leave" }).catch(() => {}); reset(); };
   if (!v.host) return;
   $("#start").onclick = () => act({ action: "start" });
@@ -308,17 +326,24 @@ function trackHtml(v) {
 function phaseHtml(v) {
   const size = v.missions[v.round].size;
   const L = esc(v.players[v.leader].name);
+  const op = LORE.missions[v.round];
   const title = {
-    roles: "Отримайте ролі",
-    team: `${L} збирає команду ${v.team.length}/${size}`,
-    vote: `Голосування ${v.voted.length}/${v.players.length}`,
-    mission: `Місія ${v.round + 1} триває ${v.played.length}/${v.team.length}`,
-    inquisition: "Інквізиція",
+    roles: "Хто ти цієї ночі?",
+    team: `Ніч ${v.round + 1} · ${op.name}`,
+    vote: `Рада ячейки ${v.voted.length}/${v.players.length}`,
+    mission: `${op.name}: операція ${v.played.length}/${v.team.length}`,
+    inquisition: "Сканер увімкнено",
   }[v.phase];
-  let note = "";
+  let note = {
+    roles: "До Обнуління пʼять ночей. Подивись, на чиєму ти боці.",
+    team: op.goal,
+    vote: `Координатор ${L} пропонує свій загін.`,
+    mission: "Загін пішов у темряву. Ячейка чекає біля рації.",
+    inquisition: "Прилад покаже, на чиєму боці одна людина.",
+  }[v.phase];
   if (v.phase === "team" && v.lastInspect && v.lastInspect.round === v.round - 1 && !v.rejects)
-    note = `${esc(v.players[v.lastInspect.by].name)} перевірив(-ла): ${esc(v.players[v.lastInspect.target].name)}`;
-  return `<div class="phase"><div class="head">${title}</div>${note ? `<div>${note}</div>` : ""}</div>`;
+    note += `<br>${esc(v.players[v.lastInspect.by].name)} сканував(-ла): ${esc(v.players[v.lastInspect.target].name)}`;
+  return `<div class="phase"><div class="head">${title}${v.phase === "team" ? ` ${v.team.length}/${size}` : ""}</div><div class="brief">${note}</div></div>`;
 }
 
 function panelHtml(v) {
@@ -330,27 +355,27 @@ function panelHtml(v) {
     const waiting = v.players.filter((p) => !v.ready.includes(p.i)).map((p) => p.i);
     return done
       ? `<div class="msg">Чекаємо: ${names(v, waiting)}</div>`
-      : `<div class="msg">Затисни «Моя роль», щоб ніхто не бачив</div><button id="ready">Роль запамʼятовано</button>`;
+      : `<div class="msg">Затисни «Моя роль», щоб ніхто не бачив.</div><button id="ready">Роль запамʼятовано</button>`;
   }
   if (v.phase === "team") {
     return lead
-      ? `<div class="msg">Ти лідер: обери <b>${size}</b> гравців</div><button id="propose" ${v.team.length === size ? "" : "disabled"}>На голосування ${v.team.length}/${size}</button>`
-      : `<div class="msg">Обговорюйте! Команду обирає <b>${L}</b></div>`;
+      ? `<div class="msg">Ти Координатор: обери <b>${size}</b> у загін</div><button id="propose" ${v.team.length === size ? "" : "disabled"}>На голосування ${v.team.length}/${size}</button>`
+      : `<div class="msg">Обговорюйте! Загін збирає <b>${L}</b></div>`;
   }
   if (v.phase === "vote") {
-    return `<div class="msg">${v.myVote === null ? "Твій голос за цю команду?" : "Голос прийнято. Чекаємо на решту."}</div>
-      <div class="row ${v.myVote === null ? "" : "dim"}"><button class="plate ${v.myVote === true ? "on" : ""}" data-vote="1">${ICON.yes}За</button><button class="plate ${v.myVote === false ? "on" : ""}" data-vote="0">${ICON.no}Проти</button></div>`;
+    return `<div class="msg">${v.myVote === null ? "Довіряєш цьому загону?" : "Голос прийнято. Чекаємо на решту."}</div>
+      <div class="row ${v.myVote === null ? "" : "dim"}"><button class="plate ${v.myVote === true ? "on" : ""}" data-vote="1">${ICON.yes}Довіряю</button><button class="plate ${v.myVote === false ? "on" : ""}" data-vote="0">${ICON.no}Не вірю</button></div>`;
   }
   if (v.phase === "mission") {
-    if (!v.team.includes(v.me)) return `<div class="msg">Команда на місії. Чекаємо…</div>`;
-    if (v.myPlayed) return `<div class="msg">Карту зіграно. Чекаємо на решту.</div>`;
-    return `<div class="msg">Ти на місії. Обери карту, щоб ніхто не бачив.</div>
-      <div class="row"><button class="mcard ${choice === false ? "on" : ""}" data-card="0">${ICON.ok}Успіх</button><button class="mcard ${choice === true ? "on" : ""}" data-card="1">${ICON.fail}Провал</button></div>
-      <button id="play" ${choice === null ? "disabled" : ""}>Зіграти карту</button>`;
+    if (!v.team.includes(v.me)) return `<div class="msg">Загін на операції. Чекаємо біля рації…</div>`;
+    if (v.myPlayed) return `<div class="msg">Зроблено. Чекаємо на решту загону.</div>`;
+    return `<div class="msg">Ти біля вузла. Ніхто не бачить твоїх рук.</div>
+      <div class="row"><button class="mcard ${choice === false ? "on" : ""}" data-card="0">${ICON.ok}Виконати</button><button class="mcard ${choice === true ? "on" : ""}" data-card="1">${ICON.fail}Зірвати</button></div>
+      <button id="play" ${choice === null ? "disabled" : ""}>Діяти</button>`;
   }
   return v.me === v.inq.holder
-    ? `<div class="msg">Ти Інквізитор: обери, чию сторону дізнатись</div>`
-    : `<div class="msg">Інквізитор <b>${esc(v.players[v.inq.holder].name)}</b> обирає, кого перевірити</div>`;
+    ? `<div class="msg">Сканер у тебе: кого перевірити?</div>`
+    : `<div class="msg">Сканер у гравця <b>${esc(v.players[v.inq.holder].name)}</b>. Кого перевірять?</div>`;
 }
 
 function tileHtml(v, p) {
@@ -362,8 +387,8 @@ function tileHtml(v, p) {
   const marks = [];
   const tag = (text, cls = "") => tags.push(`<span class="tag ${cls}">${text}</span>`);
   if (v.phase !== "roles") {
-    if (p.i === v.leader) marks.push('<span title="лідер">👑</span>');
-    if (v.inq && v.inq.holder === p.i) marks.push('<span title="інквізитор">🔍</span>');
+    if (p.i === v.leader) marks.push('<span title="координатор">👑</span>');
+    if (v.inq && v.inq.holder === p.i) marks.push('<span title="сканер">🔍</span>');
   }
   if (v.phase === "roles" && v.ready.includes(p.i)) tag("готово", "yes");
   if (v.phase === "vote" && v.voted.includes(p.i)) tag("голос є");
@@ -380,7 +405,7 @@ function game(v) {
   app.innerHTML = `
     <div class="top"><span class="chip">${esc(v.code)}</span><span class="prog">Шпигунів: ${v.spyCount}</span><button class="sec" id="menu" aria-label="Меню">☰</button></div>
     <div class="board">${trackHtml(v)}
-      <div class="rej ${v.rejects === 4 ? "last" : ""}">${v.rejects === 4 ? "Остання спроба!" : "Спроба"} ${[0, 1, 2, 3, 4].map((i) => `<i class="${i < v.rejects ? "past" : i === v.rejects ? "now" : ""}">${i + 1}</i>`).join("")}</div>
+      <div class="rej ${v.rejects === 4 ? "last" : ""}">${v.rejects === 4 ? "Облава близько!" : "Тривога"} ${[0, 1, 2, 3, 4].map((i) => `<i class="${i < v.rejects ? "past" : i === v.rejects ? "now" : ""}">${i + 1}</i>`).join("")}</div>
     </div>
     ${phaseHtml(v)}
     <div class="grid">${v.players.map((p) => tileHtml(v, p)).join("")}</div>
@@ -400,7 +425,7 @@ function bindGame(v) {
   app.querySelectorAll("[data-card]").forEach((b) => (b.onclick = () => {
     const fail = b.dataset.card === "1";
     haptic("selectionChanged");
-    if (fail && !v.role.spy) { error = "Опір може зіграти тільки успіх"; choice = null; }
+    if (fail && !v.role.spy) { error = "Опір не зраджує своїх: тільки «Виконати»"; choice = null; }
     else { error = ""; choice = fail; }
     lastRendered = ""; render();
   }));
@@ -439,9 +464,9 @@ function showRole() {
   holding = true;
   const v = view, r = v.role;
   const lines = r.spy
-    ? ["Зривай місії та не видай себе.", `Твої спільники: <b>${names(v, r.spies)}</b>`]
-    : ["Вирахуй шпигунів і проведи 3 успішні місії.", "Ти не знаєш, хто є хто: довіряй обережно."];
-  r.known.forEach((k) => lines.push(`Ти перевірив(-ла): <b>${esc(v.players[k.i].name)}</b> — ${k.spy ? "шпигун" : "з Опору"}`));
+    ? [...LORE.roles.spy, `Інші агенти ОКА: <b>${names(v, r.spies)}</b>`]
+    : [...LORE.roles.resistance];
+  r.known.forEach((k) => lines.push(`Сканер показав: <b>${esc(v.players[k.i].name)}</b> — ${k.spy ? "шпигун" : "з Опору"}`));
   peek.innerHTML = `<div class="overlay">${roleCard(r.spy, lines)}</div>`;
 }
 function hideRole() {
@@ -472,7 +497,7 @@ function menu(v) {
 }
 
 function confirmInspect(v, i) {
-  openSheet(`<div style="display:flex;align-items:center;gap:12px">${avatar(v.players[i], 56)}<b>Перевірити гравця ${esc(v.players[i].name)}? Жетон перейде до нього.</b></div><button id="yes">Перевірити</button>`);
+  openSheet(`<div style="display:flex;align-items:center;gap:12px">${avatar(v.players[i], 56)}<b>Сканувати: ${esc(v.players[i].name)}? Прилад перейде до цього гравця.</b></div><button id="yes">Сканувати</button>`);
   sheet.querySelector("#yes").onclick = () => { sheet.innerHTML = ""; act({ action: "inspect", target: i }, () => showInspection(i)); };
 }
 
@@ -482,7 +507,7 @@ function showInspection(i) {
   showOverlay(`<h2>Тільки для тебе</h2>${avatar(view.players[i], 96)}
     <div class="big">${esc(view.players[i].name)}</div>
     ${roleCard(k.spy, [])}
-    <div class="hint">Можеш розповісти що завгодно, навіть неправду.</div><button id="ok">Сховати</button>`);
+    <div class="hint">Ячейці можеш сказати що завгодно, навіть неправду.</div><button id="ok">Сховати</button>`);
 }
 
 function showOverlay(html) {
@@ -498,9 +523,10 @@ function maybeShowVote(v) {
   if (!l || result.innerHTML || !unseen("r-seen-vote", `${v.code}-${v.gid}-${l.turn}`)) return;
   const column = (yes) => {
     const list = v.players.filter((p) => l.votes[p.i] === yes);
-    return `<div><h2>${yes ? "За" : "Проти"} · ${list.length}</h2>${list.map((p) => `<p>${esc(p.name)}</p>`).join("")}</div>`;
+    return `<div><h2>${yes ? "Довіряють" : "Не вірять"} · ${list.length}</h2>${list.map((p) => `<p>${esc(p.name)}</p>`).join("")}</div>`;
   };
-  showOverlay(`<div class="big ${l.approved ? "yes" : "no"}">Команду ${l.approved ? "схвалено" : "відхилено"}</div>
+  showOverlay(`<div class="big ${l.approved ? "yes" : "no"}">${l.approved ? "Загін виходить" : "Склад відхилено"}</div>
+    <p class="flavor">${l.approved ? "Ячейка дала згоду. Назад дороги немає." : "Час спливає, патрулі все ближче."}</p>
     <div class="hint">${names(v, l.team)}</div>
     <div class="cols">${column(true)}${column(false)}</div>
     <button id="ok">Далі</button>`);
@@ -512,11 +538,12 @@ function maybeShowMission(v) {
   const m = v.lastMission;
   if (!m || result.innerHTML || !unseen("r-seen", `${v.code}-${v.gid}-${m.round}`)) return;
   const step = 0.7;
-  showOverlay(`<div class="big">Місія ${m.round + 1}</div>
-    <div class="mcards">${m.cards.map((f, i) => `<div class="mc ${f ? "bad" : ""}" style="animation-delay:${0.6 + i * step}s">${f ? ICON.fail : ICON.ok}${f ? "Провал" : "Успіх"}</div>`).join("")}</div>
+  showOverlay(`<div class="big">${LORE.missions[m.round].name}</div>
+    <div class="mcards">${m.cards.map((f, i) => `<div class="mc ${f ? "bad" : ""}" style="animation-delay:${0.6 + i * step}s">${f ? ICON.fail : ICON.ok}${f ? "Саботаж" : "Виконано"}</div>`).join("")}</div>
     <div class="late" style="animation-delay:${0.9 + m.cards.length * step}s">
-      <div class="big ${m.failed ? "no" : "yes"}">${m.failed ? "Місію провалено" : "Місію виконано"}</div>
-      <p>Провалів: ${m.fails}${m.need > 1 ? " (треба 2, щоб провалити)" : ""}</p>
+      <div class="big ${m.failed ? "no" : "yes"}">${m.failed ? "Операцію зірвано" : "Вузол зламано"}</div>
+      <p class="flavor">${LORE.missions[m.round][m.failed ? "lose" : "win"]}</p>
+      <p>Саботажів: ${m.fails}${m.need > 1 ? " (щоб зірвати, треба 2)" : ""}</p>
       <button id="ok">Далі</button></div>`);
   haptic("notificationOccurred", m.failed ? "error" : "success");
 }
@@ -524,12 +551,14 @@ function maybeShowMission(v) {
 // ---------- кінець ----------
 function finished(v) {
   const spies = v.winner === "spies";
+  const [ending, epilogue] = LORE.endings[spies ? v.reason : "resistance"];
   app.className = "";
   app.innerHTML = `
     <div class="hazard"></div>
-    <h1 class="center" style="color:var(--${spies ? "red" : "blue"})">${spies ? "Перемогли шпигуни" : "Переміг Опір"}</h1>
+    <h1 class="center" style="color:var(--${spies ? "red" : "blue"})">${ending}</h1>
+    <div class="head center" style="font-size:18px">${spies ? "Перемогли шпигуни" : "Переміг Опір"}</div>
+    <p class="flavor center" style="align-self:center">${epilogue}</p>
     <div class="board">${trackHtml(v)}</div>
-    ${v.reason === "votes" ? `<div class="center">Пʼять команд поспіль відхилено</div>` : ""}
     ${v.revealed
       ? `<div class="plist">${v.players.map((p) => `<div class="pl" style="border-left-color:var(--${v.spies.includes(p.i) ? "red" : "blue"})">${avatar(p, 46)}<span class="nm">${esc(p.name)}</span><span class="tag ${v.spies.includes(p.i) ? "no" : "yes"}" style="font-size:14px;padding:7px 9px">${v.spies.includes(p.i) ? "шпигун" : "опір"}</span></div>`).join("")}</div>`
       : `<div class="hint center">Ролі ще приховані. Обговоріть, хто є хто.</div>`}
