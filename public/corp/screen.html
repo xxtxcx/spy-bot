@@ -276,6 +276,7 @@ body{display:grid;place-items:center}
 <button class="snd" id="snd" aria-label="Увімкнути звук"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg></button>
 <script src="lights.js"></script>
 <script src="eyes.js"></script>
+<script src="final-video.js"></script>
 <script>
 (function(){
 'use strict';
@@ -479,7 +480,7 @@ var fin={timers:[],raf:0,sum:null,parts:[],got:0,shown:0};
 var COLORS=['#ffd25a','#fff6e9','#ff4a3d','#3fc1c9'];
 function later(fn,ms){fin.timers.push(setTimeout(fn,ms))}
 function sum(){return state.totals.reduce(function(a,b){return a+b},0)}
-function stopFinal(){fin.timers.forEach(clearTimeout);fin.timers=[];cancelAnimationFrame(fin.raf);fin.parts=[];fin.sum=null}
+function stopFinal(){fin.timers.forEach(clearTimeout);fin.timers=[];cancelAnimationFrame(fin.raf);fin.parts=[];fin.sum=null;if(window.FinalVideo)FinalVideo.stop()}
 function rnd(a,b){return a+Math.random()*(b-a)}
 function center(el,base){var r=el.getBoundingClientRect();return{x:r.left+r.width/2-base.left,y:r.top+r.height/2-base.top}}
 /* іскри, що летять від картки команди до загального рахунку */
@@ -551,6 +552,8 @@ function final(enter){
     [500,900,1300,1900,2500].forEach(function(ms){later(function(){firework();play([988],.1)},ms)});
   },end);
   later(function(){total.classList.add('up');$('chips').classList.add('gone');$('cap').classList.add('on')},end+3200);
+  /* даємо залу прочитати вірш, потім відео */
+  later(function(){if(window.FinalVideo)FinalVideo.play()},end+3200+12000);
 }
 
 /* ---- музичний батл ---- */
