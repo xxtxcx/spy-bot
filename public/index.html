@@ -6,6 +6,7 @@
 <title>Шпигун</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="locations.js"></script>
+<script src="locations-general.js"></script>
 <style>
   :root {
     --bg: var(--tg-theme-bg-color, #fff);
@@ -37,6 +38,8 @@
   .list { white-space: pre-line; background: var(--card); border-radius: 12px; padding: 14px; }
   .spacer { flex: 1; }
   a.back { color: var(--hint); text-decoration: none; font-size: 15px; }
+  .opt { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 12px; padding: 12px; font-size: 15px; }
+  .opt input { flex: none; width: 22px; height: 22px; }
 </style>
 </head>
 <body>
@@ -50,9 +53,15 @@ const el = (html) => { app.innerHTML = html; return app; };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const $ = (sel) => app.querySelector(sel);
 
+// ?deck=general — другий бот: різноманітні локації, біблійні вмикаються перемикачем.
+const GENERAL = new URLSearchParams(location.search).get("deck") === "general";
+let bible = !GENERAL;
+try { if (GENERAL) bible = localStorage.getItem("spy-bible") === "1"; } catch (e) {}
+const locationList = () => (bible ? LOCATIONS : GENERAL_LOCATIONS);
+
 let names = [];
 try { names = JSON.parse(localStorage.getItem("spy-names")) || []; } catch (e) {}
-let game = null; // { loc, spy, i }
+let game = null; // { list, loc, spy, i }
 
 function save() { try { localStorage.setItem("spy-names", JSON.stringify(names)); } catch (e) {} }
 
@@ -66,16 +75,22 @@ function home() {
 }
 
 function setup() {
+  game = null;
   el(`
-    <a class="back" href="#" id="menu">← Меню</a>
+    <a class="back" href="#" id="menu">← ${GENERAL ? "Квартети" : "Меню"}</a>
     <h1>🕵️ Шпигун</h1>
     <div class="hint">Додай гравців (мінімум 3)</div>
     <div class="row"><input id="n" placeholder="Імʼя" maxlength="20" autocomplete="off"><button id="add">+</button></div>
     <div class="chips">${names.map((n, i) => `<span class="chip">${esc(n)}<b data-i="${i}">✕</b></span>`).join("")}</div>
     <div class="spacer"></div>
+    ${GENERAL ? `<label class="opt"><input type="checkbox" id="bible" ${bible ? "checked" : ""}> Біблійні локації</label>` : ""}
     <button class="sec" id="locs">📜 Локації</button>
     <button id="go" ${names.length < 3 ? "disabled" : ""}>Почати гру</button>`);
-  $("#menu").onclick = (e) => { e.preventDefault(); home(); };
+  $("#menu").onclick = (e) => { e.preventDefault(); GENERAL ? (location.href = "quartets.html?deck=general") : home(); };
+  if (GENERAL) $("#bible").onchange = (e) => {
+    bible = e.target.checked;
+    try { localStorage.setItem("spy-bible", bible ? "1" : "0"); } catch (err) {}
+  };
   const input = $("#n");
   const add = () => {
     const v = input.value.trim();
@@ -90,12 +105,13 @@ function setup() {
 }
 
 function locations(back) {
-  el(`<h1>📜 Локації</h1><div class="list">${LOCATIONS.map((l) => l.emoji.slice(0, 2) + " " + l.name).join("\n")}</div><button id="back">Назад</button>`);
+  el(`<h1>📜 Локації</h1><div class="list">${(game ? game.list : locationList()).map((l) => [...new Intl.Segmenter().segment(l.emoji)][0].segment + " " + l.name).join("\n")}</div><button id="back">Назад</button>`);
   $("#back").onclick = back;
 }
 
 function start() {
-  game = { loc: rand(LOCATIONS.length), spy: rand(names.length), i: 0 };
+  const list = locationList();
+  game = { list, loc: rand(list.length), spy: rand(names.length), i: 0 };
   closed();
 }
 
@@ -107,7 +123,7 @@ function closed() {
 
 function open() {
   const spy = game.i === game.spy;
-  const loc = LOCATIONS[game.loc];
+  const loc = game.list[game.loc];
   const bg = spy ? "linear-gradient(160deg,#232526,#414345)" : `linear-gradient(160deg,${loc.c1},${loc.c2})`;
   el(`<div class="card pic" style="background:${bg}"><div class="name">${esc(names[game.i])}</div>
       <div class="emoji">${spy ? "🕵️" : loc.emoji}</div>
@@ -118,7 +134,7 @@ function open() {
 
 function done(revealed) {
   el(`<div class="card">${revealed
-      ? `<div class="big">🕵️ ${esc(names[game.spy])}</div><div class="name">шпигун</div><div class="emoji">${LOCATIONS[game.loc].emoji}</div><div class="big">${esc(LOCATIONS[game.loc].name)}</div>`
+      ? `<div class="big">🕵️ ${esc(names[game.spy])}</div><div class="name">шпигун</div><div class="emoji">${game.list[game.loc].emoji}</div><div class="big">${esc(game.list[game.loc].name)}</div>`
       : `<div class="big">🎲 Гра йде</div><div class="name">Коли будете готові — розкрийте</div>`}</div>
       ${revealed ? "" : '<button id="rev">🔎 Розкрити</button>'}
       <button class="sec" id="locs">📜 Локації</button>
@@ -136,7 +152,7 @@ function done(revealed) {
   $("#players").onclick = setup;
 }
 
-home();
+GENERAL ? setup() : home();
 </script>
 </body>
 </html>
