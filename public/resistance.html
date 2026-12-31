@@ -4,120 +4,157 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Опір</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Russo+One&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: var(--tg-theme-bg-color, #fff);
-    --text: var(--tg-theme-text-color, #111);
-    --hint: var(--tg-theme-hint-color, #777);
-    --btn: var(--tg-theme-button-color, #2481cc);
-    --btn-text: var(--tg-theme-button-text-color, #fff);
-    --card: var(--tg-theme-secondary-bg-color, #f1f1f1);
-    --ok: #2f7de1;
-    --bad: #d8463c;
+    --bg: #070b12; --panel: rgba(17,27,42,.92); --line: rgba(110,220,235,.28);
+    --text: #eef6fa; --hint: #93aabb; --cyan: #5fe0ee; --gold: #ffcc33;
+    --blue: #2f8cff; --red: #ff3d3d;
+    --head: "Russo One", "Exo 2", system-ui, sans-serif;
+    --cut: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.4 -apple-system, system-ui, sans-serif; overscroll-behavior: none; }
-  main { height: 100dvh; padding: 16px; display: flex; flex-direction: column; gap: 14px; max-width: 520px; margin: 0 auto; overflow-y: auto; }
-  main.game { padding: 0; gap: 0; background: #141c2b; color: #fff; }
-  h1 { margin: 0; font-size: 24px; }
-  h2 { margin: 6px 0 0; font-size: 15px; color: var(--hint); font-weight: 600; }
-  .hint { color: var(--hint); font-size: 14px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 500 18px/1.35 "Exo 2", system-ui, sans-serif; overscroll-behavior: none; }
+  #city { position: fixed; left: 0; right: 0; bottom: 0; height: 62vh; z-index: -1; opacity: .5; pointer-events: none; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: radial-gradient(120% 60% at 50% 100%, #0f4a57, transparent 70%), radial-gradient(90% 40% at 80% 0, #2a1430, transparent 70%), var(--bg); }
+  main { height: 100dvh; padding: max(14px, env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; overflow-y: auto; }
+  h1, h2, .head { font-family: var(--head); font-weight: 400; text-transform: uppercase; letter-spacing: .5px; margin: 0; }
+  h1 { font-size: 30px; line-height: 1.15; }
+  h2 { font-size: 17px; color: var(--cyan); }
+  .hint { color: var(--hint); font-size: 16px; }
   .center { text-align: center; }
-  .row { display: flex; gap: 8px; }
-  .row > button { flex: 1; }
-  input { flex: 1; min-width: 0; padding: 12px; font-size: 17px; border-radius: 10px; border: 1px solid var(--hint); background: var(--bg); color: var(--text); }
-  button { padding: 14px; font-size: 17px; border: 0; border-radius: 12px; background: var(--btn); color: var(--btn-text); }
-  button.sec { background: var(--card); color: var(--text); }
-  button.small { padding: 0; width: 36px; height: 36px; flex: none; font-size: 16px; background: var(--bg); color: var(--text); }
-  button:disabled { opacity: .4; }
-  button:focus-visible, .seat:focus-visible { outline: 3px solid #4da3ff; outline-offset: 2px; }
   .spacer { flex: 1; }
-  .err { color: #e5534b; font-size: 14px; min-height: 1em; }
-  .opt { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 12px; padding: 12px; font-size: 15px; }
-  .opt input { flex: none; width: 20px; height: 20px; }
-  a.back { color: var(--hint); text-decoration: none; font-size: 15px; }
-  .code { font-size: 48px; font-weight: 800; letter-spacing: 8px; text-align: center; background: var(--card); border-radius: 16px; padding: 16px; }
-  .plist { display: flex; flex-direction: column; gap: 6px; }
-  .pl { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 12px; padding: 8px 12px; min-height: 52px; }
-  .pl.me { outline: 2px solid var(--btn); }
-  .pl .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hazard { height: 10px; flex: none; background: repeating-linear-gradient(-45deg, var(--gold) 0 12px, #15120a 12px 24px); }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; min-width: 0; }
+  input { width: 100%; padding: 16px; font: 700 20px "Exo 2", system-ui, sans-serif; border-radius: 0; border: 2px solid var(--line); background: var(--panel); color: var(--text); }
+  input:focus { border-color: var(--cyan); outline: 0; }
+  button { min-height: 60px; padding: 12px 16px; font-family: var(--head); font-size: 18px; text-transform: uppercase; letter-spacing: .5px; border: 0; color: #04121a; background: linear-gradient(#8ff0fa, #35c3d6); clip-path: var(--cut); cursor: pointer; flex: none; }
+  button.sec { background: #1b2b40; color: var(--text); }
+  button.danger { background: linear-gradient(#ff6a5a, #c81f2b); color: #fff; }
+  button:disabled { opacity: .35; }
+  button.small { min-height: 48px; width: 48px; padding: 0; font: 800 22px system-ui; background: #243a55; color: #fff; }
+  button:focus-visible, .tile:focus-visible { outline: 3px solid var(--gold); outline-offset: -5px; }
+  .err { color: #ff8a80; font-size: 16px; font-weight: 700; text-align: center; }
+  .err:empty { display: none; }
+  a.back { color: var(--hint); text-decoration: none; font-size: 16px; }
 
-  .av { position: relative; width: var(--s, 40px); height: var(--s, 40px); flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: calc(var(--s, 40px) * .42); }
+  .av { position: relative; width: var(--s, 44px); height: var(--s, 44px); flex: none; overflow: hidden; display: grid; place-items: center; color: #fff; font-family: var(--head); font-size: calc(var(--s, 44px) * .44); clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%); }
   .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-  /* верх: код і місії */
-  .top { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 0; }
-  .top .chip { background: rgba(255,255,255,.12); border-radius: 999px; padding: 8px 14px; font-size: 15px; letter-spacing: 2px; font-weight: 700; }
-  .top .prog { margin-left: auto; font-size: 13px; opacity: .8; }
-  .top button { min-height: 40px; padding: 0 16px; background: rgba(255,255,255,.12); color: #fff; border-radius: 999px; font-size: 15px; }
-  .track { display: flex; justify-content: center; gap: 10px; padding: 10px 12px 0; }
-  .ms { width: 52px; height: 52px; border-radius: 50%; display: grid; place-content: center; text-align: center; border: 2px solid rgba(255,255,255,.3); font-weight: 800; font-size: 19px; line-height: 1; }
-  .ms small { display: block; font-size: 9px; font-weight: 600; margin-top: 2px; opacity: .85; }
-  .ms.cur { border-color: #ffd54a; box-shadow: 0 0 0 3px rgba(255,213,74,.3); }
-  .ms.ok { background: var(--ok); border-color: transparent; }
-  .ms.bad { background: var(--bad); border-color: transparent; }
-  .rej { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 12px; padding-top: 8px; opacity: .9; }
-  .rej i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.2); }
-  .rej i.on { background: var(--bad); }
-  .rej.last { color: #ffb4ae; font-weight: 700; }
+  /* вхід і лобі */
+  .logo { font-family: var(--head); font-size: clamp(64px, 24vw, 104px); line-height: .95; text-transform: uppercase; text-align: center; text-shadow: 0 0 30px rgba(255,61,61,.7); }
+  .code { font-family: var(--head); font-size: 62px; letter-spacing: 12px; text-align: center; padding: 14px 0 14px 12px; background: var(--panel); border: 2px solid var(--cyan); box-shadow: 0 0 24px rgba(95,224,238,.3), inset 0 0 24px rgba(95,224,238,.15); }
+  .plist { display: flex; flex-direction: column; gap: 8px; }
+  .pl { display: flex; align-items: center; gap: 10px; background: var(--panel); border-left: 4px solid var(--line); padding: 8px 8px 8px 12px; min-height: 64px; font-weight: 700; font-size: 19px; }
+  .pl.me { border-left-color: var(--gold); }
+  .pl .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .opt { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 2px solid var(--line); padding: 14px; font-size: 16px; font-weight: 700; }
+  .opt input { flex: none; width: 26px; height: 26px; accent-color: var(--cyan); }
 
-  /* стіл */
-  .tablewrap { position: relative; flex: 1; min-height: 300px; margin: 8px 10px 16px; }
-  .felt { position: absolute; inset: 13% 12% 11%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #34496b, #22324d 60%, #192338); border: 8px solid #4a3320; box-shadow: 0 6px 24px rgba(0,0,0,.5); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 12%; gap: 4px; }
-  .felt .big { font-size: 17px; font-weight: 800; line-height: 1.2; }
-  .felt .evt { font-size: 12px; opacity: .85; line-height: 1.3; }
-  .seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: 72px; text-align: center; }
-  .seat .av { border: 3px solid rgba(255,255,255,.5); box-shadow: 0 2px 8px rgba(0,0,0,.5); }
-  .seat.me .nm { color: #ffd54a; }
-  .seat.in .av { border-color: #ffd54a; box-shadow: 0 0 0 5px rgba(255,213,74,.45); }
-  .seat.can { cursor: pointer; }
-  .seat.can .av { border-style: dashed; }
-  .seat.can.in .av { border-style: solid; }
-  .seat .nm { font-size: 12px; font-weight: 600; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
-  .seat .bdg { position: absolute; top: -8px; right: 2px; font-size: 17px; text-shadow: 0 1px 4px #000; }
-  .seat .bdg.l { right: auto; left: 2px; }
-  .tablewrap.many .seat { width: 64px; }
-  .tablewrap.many .seat .nm { font-size: 11px; max-width: 64px; }
+  /* гра */
+  main.game { gap: 8px; padding-left: 10px; padding-right: 10px; overflow: hidden; }
+  .top { display: flex; align-items: center; gap: 10px; }
+  .top .chip { font-family: var(--head); font-size: 20px; letter-spacing: 4px; color: var(--cyan); }
+  .top .prog { margin-left: auto; font-weight: 800; color: #ff8a80; }
+  .top button { min-height: 44px; width: 52px; padding: 0; }
+  .board { background: linear-gradient(rgba(10,40,52,.9), rgba(10,18,30,.95)); border: 1px solid var(--line); padding: 8px 8px 6px; box-shadow: 0 0 20px rgba(95,224,238,.12); }
+  .track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; justify-items: center; }
+  .ms { width: 100%; max-width: 68px; aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center; border: 3px solid rgba(200,240,250,.35); background: rgba(0,0,0,.45); font-family: var(--head); font-size: 28px; line-height: 1; }
+  .ms small { display: block; font: 800 10px "Exo 2", system-ui, sans-serif; text-transform: uppercase; margin-top: 2px; }
+  .ms.cur { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 16px rgba(255,204,51,.6); }
+  .ms.ok { background: radial-gradient(circle, #56b4ff, #1253c4); border-color: #9fd4ff; box-shadow: 0 0 16px rgba(47,140,255,.7); }
+  .ms.bad { background: radial-gradient(circle, #ff6a5a, #a3121e); border-color: #ffb0a8; box-shadow: 0 0 16px rgba(255,61,61,.7); }
+  .rej { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font-size: 13px; font-weight: 800; text-transform: uppercase; color: var(--hint); }
+  .rej i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; color: var(--text); background: #1b2b40; }
+  .rej i.past { background: #5b6b7c; }
+  .rej i.now { background: var(--gold); color: #1a1400; }
+  .rej i:last-child { border: 2px solid var(--red); }
+  .rej i:last-child.now { background: var(--red); color: #fff; }
+  .rej.last { color: #ff8a80; }
+  .phase { text-align: center; }
+  .phase .head { font-size: 21px; line-height: 1.2; }
+  .phase div:not(.head) { font-size: 15px; color: var(--hint); }
 
-  /* нижня панель */
-  .panel { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: #0d1422; display: flex; flex-direction: column; gap: 8px; }
-  .panel .msg { text-align: center; font-size: 14px; min-height: 20px; }
-  .panel .msg b { color: #ffd54a; }
-  .panel button { min-height: 50px; }
-  .panel button.sec { background: rgba(255,255,255,.14); color: #fff; }
-  .panel button.choice { background: rgba(255,255,255,.14); color: #fff; border: 3px solid transparent; }
-  .panel button.choice.on { border-color: #ffd54a; background: rgba(255,213,74,.2); }
-  .panel .err { text-align: center; min-height: 0; }
-  #peekbtn { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  /* гравці */
+  .grid { flex: 1; min-height: 130px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(52px, 84px); gap: 6px; align-content: center; align-content: safe center; }
+  .tile { position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; padding: 4px 8px; background: var(--panel); border: 2px solid var(--line); clip-path: var(--cut); }
+  .marks { position: absolute; top: 1px; right: 5px; font-size: 17px; filter: drop-shadow(0 1px 3px #000); }
+  .tile.me { border-color: #7f98ad; }
+  .tile.can { cursor: pointer; border-style: dashed; border-color: var(--cyan); }
+  .tile.in { border-style: solid; border-color: var(--gold); background: linear-gradient(100deg, rgba(120,90,0,.95), rgba(50,40,10,.95)); }
+  .tile.off { opacity: .4; }
+  .tile .who { min-width: 0; }
+  .tile .nm { font-weight: 800; font-size: 18px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .actions button { min-height: 52px; }
+  .actions .plate { min-height: 96px; }
+  .actions .mcard { min-height: 116px; }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tag { font: 800 11px/1 "Exo 2", system-ui, sans-serif; text-transform: uppercase; padding: 3px 5px; background: #2b4159; white-space: nowrap; }
+  .tag.gold { background: var(--gold); color: #1a1400; }
+  .tag.yes { background: var(--blue); }
+  .tag.no { background: var(--red); }
 
-  .overlay { position: fixed; inset: 0; z-index: 60; background: #0d1422; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; overflow-y: auto; }
-  #peek .overlay { z-index: 70; justify-content: flex-start; padding-top: 12vh; pointer-events: none; }
-  .overlay .who { font-size: 26px; font-weight: 800; }
+  /* дії */
+  .actions { display: flex; flex-direction: column; gap: 8px; }
+  .msg { text-align: center; font-weight: 700; font-size: 16px; }
+  .msg b { color: var(--gold); }
+  .plate, .mcard { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px; color: #fff; border: 3px solid transparent; }
+  .plate { min-height: 104px; background: linear-gradient(160deg, #6d7a86, #333d48); }
+  .plate svg { width: 52px; height: 52px; }
+  .mcard { min-height: 124px; background: radial-gradient(circle at 50% 35%, #2b3a52, #10151f); border-color: #cfd8df; clip-path: none; border-radius: 12px; }
+  .mcard svg { width: 64px; height: 64px; }
+  .plate.on, .mcard.on { border-color: var(--gold); background: linear-gradient(160deg, #8a6a10, #3a2c05); }
+  .dim .plate:not(.on) { opacity: .45; }
+  #peekbtn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #3a1218; color: #ffe3a0; border-block: 6px solid; border-image: repeating-linear-gradient(-45deg, var(--gold) 0 8px, #15120a 8px 16px) 6; clip-path: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+
+  /* повноекранні картки */
+  .overlay { position: fixed; inset: 0; z-index: 60; background: radial-gradient(100% 70% at 50% 30%, #12293a, #05080d); display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 16px; padding: 24px 18px; text-align: center; overflow-y: auto; }
+  #peek .overlay { z-index: 70; pointer-events: none; justify-content: flex-start; padding-top: max(24px, env(safe-area-inset-top)); }
+  .rcard { --c: var(--blue); width: min(100%, 320px); flex: none; padding: 10px; background: #e9eef2; border-radius: 20px; }
+  .rcard.spy { --c: var(--red); }
+  .rcard > div { border-radius: 12px; background: linear-gradient(#0c1522, #16283c); padding: 18px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .rcard svg { width: 140px; height: 140px; color: var(--c); filter: drop-shadow(0 0 14px var(--c)); }
+  .rcard .head { font-size: 36px; color: var(--c); }
   .faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-  .faces > div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; max-width: 84px; }
+  .faces > div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; max-width: 92px; overflow-wrap: anywhere; }
+  .big { font-family: var(--head); font-size: 34px; line-height: 1.15; text-transform: uppercase; }
+  .big.yes { color: #7cc4ff; }
+  .big.no { color: #ff7a70; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 440px; }
+  .cols > div { display: flex; flex-direction: column; gap: 6px; align-content: flex-start; }
+  .cols h2 { color: #fff; padding: 8px; background: var(--blue); }
+  .cols > div + div h2 { background: var(--red); }
+  .cols p { margin: 0; padding: 7px 8px; background: var(--panel); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mcards { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .mc { width: 72px; height: 104px; border-radius: 12px; display: grid; place-content: center; font-weight: 800; font-size: 13px; background: var(--ok); animation: flip .45s both; }
-  .mc.bad { background: var(--bad); }
-  .mc span { font-size: 34px; display: block; }
+  .mc { width: 100px; height: 146px; border-radius: 12px; border: 4px solid #e9eef2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-family: var(--head); font-size: 15px; text-transform: uppercase; background: linear-gradient(#2f8cff, #0b3579); animation: flip .45s both; }
+  .mc.bad { background: linear-gradient(#ff4d4d, #6d0b12); }
+  .mc svg { width: 62px; height: 62px; }
   .late { animation: show .3s both; }
+  .overlay > button, .late > button { min-width: 220px; }
   @keyframes flip { from { transform: rotateY(90deg); opacity: 0; } }
   @keyframes show { from { opacity: 0; visibility: hidden; } }
   @media (prefers-reduced-motion: reduce) { .mc { animation-name: show; } }
 
-  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; z-index: 50; }
-  .sheet { background: var(--bg); color: var(--text); width: 100%; max-width: 520px; margin: 0 auto; border-radius: 20px 20px 0 0; padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 10px; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: flex; align-items: flex-end; z-index: 50; }
+  .sheet { background: #101a29; border-top: 3px solid var(--cyan); width: 100%; max-width: 520px; margin: 0 auto; padding: 18px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
 </style>
 </head>
 <body>
+<svg id="city" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <main id="app"></main>
 <div id="sheet"></div>
 <div id="result"></div>
 <div id="peek"></div>
 <script>
 const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("#070b12"); tg.setBackgroundColor("#070b12"); } catch (e) {}
+}
 const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
 const app = document.getElementById("app");
 const sheet = document.getElementById("sheet");
@@ -132,6 +169,31 @@ const store = (k, v) => {
 };
 const haptic = (type, kind) => { try { tg && tg.HapticFeedback && tg.HapticFeedback[type](kind); } catch (e) {} };
 const hash = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+
+// ---------- власна графіка ----------
+const svg = (body, box = "0 0 64 64") => `<svg viewBox="${box}" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const ICON = {
+  yes: svg('<circle cx="32" cy="32" r="28" stroke-width="3"/><path d="M17 37 32 22 47 37"/>'),
+  no: svg('<circle cx="32" cy="32" r="28" stroke-width="3"/><path d="M21 21 43 43M43 21 21 43"/>'),
+  ok: svg('<path d="M32 5 55 14v17c0 14-10 23-23 28C19 54 9 45 9 31V14Z" stroke-width="4"/><path d="M20 32l9 9 16-18"/>'),
+  fail: svg('<path d="M32 6 60 55H4Z" stroke-width="4"/><path d="M32 23v15M32 43v6"/>'),
+  fist: svg('<g fill="currentColor" stroke="#0c1522" stroke-width="2.5"><rect x="12" y="11" width="11" height="28" rx="5.5"/><rect x="22" y="6" width="11" height="33" rx="5.5"/><rect x="32" y="8" width="11" height="31" rx="5.5"/><rect x="42" y="13" width="11" height="26" rx="5.5"/><path d="M13 32h39v8c0 6-3 9-7 11v11H22V50c-6-3-9-8-9-14Z"/><rect x="11" y="30" width="32" height="11" rx="5.5"/></g>'),
+  eye: svg('<path d="M32 3 58 18v28L32 61 6 46V18Z" stroke-width="3"/><path d="M12 32c11-17 29-17 40 0-11 17-29 17-40 0Z" stroke-width="4"/><circle cx="32" cy="32" r="7" fill="currentColor"/>'),
+};
+
+// Нічне місто на фоні: малюється один раз.
+(() => {
+  let out = "", x = 0;
+  for (let i = 0; x < 400; i++) {
+    const w = 26 + ((i * 17) % 23), h = 60 + ((i * 71) % 170);
+    out += `<rect x="${x}" y="${300 - h}" width="${w}" height="${h}" fill="${i % 2 ? "#0a1622" : "#0d1d2b"}"/>`;
+    for (let wy = 308 - h; wy < 290; wy += 11)
+      for (let wx = x + 4; wx < x + w - 5; wx += 8)
+        if ((wx * 7 + wy * 13) % 29 < 5) out += `<rect x="${wx}" y="${wy}" width="3" height="4" fill="${(wx + wy) % 5 ? "#3fb8c8" : "#ffcc33"}" opacity=".55"/>`;
+    x += w + 2;
+  }
+  document.getElementById("city").innerHTML = out;
+})();
 
 let pid = store("r-pid");
 if (!pid) { pid = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now(); store("r-pid", pid); }
@@ -178,13 +240,16 @@ function home(message) {
   const saved = store("r-name") || store("qg-name") || tgUser.first_name || "";
   app.innerHTML = `
     <a class="back" href="/quartets.html?deck=general">← Квартети</a>
-    <h1>✊ Опір</h1>
-    <div class="hint">5–10 гравців в одній кімнаті. Опір виконує місії, а шпигуни їх тихо зривають. Говорите вголос, а ролі, голоси й карти місій тут.</div>
+    <div class="spacer"></div>
+    <div class="logo">Опір</div>
+    <div class="hazard"></div>
+    <div class="hint center">5–10 гравців в одній кімнаті. Опір виконує місії, а шпигуни їх тихо зривають. Говорите вголос, а ролі, голоси й карти місій тут.</div>
     <input id="name" placeholder="Твоє імʼя" maxlength="20" value="${esc(saved)}" autocomplete="off">
     <button id="create">Створити кімнату</button>
     <div class="hint center">або</div>
-    <div class="row"><input id="code" placeholder="Код кімнати" maxlength="4" autocapitalize="characters" autocomplete="off"><button id="join" style="flex:none">Увійти</button></div>
-    <div class="err" id="err">${message ? esc(message) : ""}</div>`;
+    <div class="row"><input id="code" placeholder="Код кімнати" maxlength="4" autocapitalize="characters" autocomplete="off"><button id="join" class="sec" style="flex:none">Увійти</button></div>
+    <div class="err" id="err">${message ? esc(message) : ""}</div>
+    <div class="spacer"></div>`;
   const name = () => { const n = $("#name").value.trim(); if (!n) throw new Error("Введи імʼя"); store("r-name", n); return n; };
   const run = async (fn) => {
     try { $("#err").textContent = ""; const v = await fn(); setCode(v.code); view = v; render(); }
@@ -202,11 +267,11 @@ function lobby(v) {
   const n = v.players.length;
   app.className = "";
   app.innerHTML = `
-    <h1>✊ Кімната</h1>
+    <h1>Збір загону</h1>
     <div class="code">${esc(v.code)}</div>
     <h2>За столом: ${n}${v.spyCount ? ` · опір ${n - v.spyCount}, шпигуни ${v.spyCount}` : ""}</h2>
     <div class="hint">Порядок має збігатися з тим, як ви сидите (за годинниковою стрілкою): так передається лідерство.</div>
-    <div class="plist">${v.players.map((p) => `<div class="pl ${p.i === v.me ? "me" : ""}">${avatar(p, 36)}<span class="nm">${p.i + 1}. ${esc(p.name)}${p.host ? " 👑" : ""}</span>
+    <div class="plist">${v.players.map((p) => `<div class="pl ${p.i === v.me ? "me" : ""}">${avatar(p, 46)}<span class="nm">${p.i + 1}. ${esc(p.name)}${p.host ? " 👑" : ""}</span>
       ${v.host ? `<button class="small" data-up="${p.i}" aria-label="Пересунути ${esc(p.name)} вище">↑</button>` : ""}
       ${v.host && p.i !== v.me ? `<button class="small" data-kick="${p.i}" aria-label="Прибрати ${esc(p.name)}">✕</button>` : ""}</div>`).join("")}</div>
     <div class="spacer"></div>
@@ -227,39 +292,29 @@ function lobby(v) {
 }
 
 // ---------- гра ----------
-function seatPos(r, n) {
-  const a = (90 + (r * 360) / n) * Math.PI / 180;
-  return { x: 50 + 40 * Math.cos(a), y: 50 + 43 * Math.sin(a) };
-}
-
 function trackHtml(v) {
   return `<div class="track" aria-label="Місії">${v.missions.map((m, r) => {
     const res = m.result;
     const cls = res ? (res.failed ? "bad" : "ok") : r === v.round && v.status === "playing" ? "cur" : "";
-    const sub = res ? (res.fails ? `провалів: ${res.fails}` : "успіх") : m.need > 1 ? "треба 2 ✕" : `місія ${r + 1}`;
+    const sub = res ? (res.fails ? `✕ ${res.fails}` : "успіх") : m.need > 1 ? "треба 2✕" : "гравці";
     return `<div class="ms ${cls}">${m.size}<small>${sub}</small></div>`;
   }).join("")}</div>`;
 }
 
-function feltHtml(v) {
+function phaseHtml(v) {
   const size = v.missions[v.round].size;
   const L = esc(v.players[v.leader].name);
   const title = {
-    roles: "Дивимось свої ролі",
-    team: `${L} обирає команду: ${v.team.length}/${size}`,
-    vote: `Голосуємо за команду (${v.voted.length}/${v.players.length})`,
-    mission: `Місія триває (${v.played.length}/${v.team.length})`,
-    inquisition: `🔍 ${v.inq ? esc(v.players[v.inq.holder].name) : ""} перевіряє гравця`,
+    roles: "Отримайте ролі",
+    team: `${L} збирає команду ${v.team.length}/${size}`,
+    vote: `Голосування ${v.voted.length}/${v.players.length}`,
+    mission: `Місія ${v.round + 1} триває ${v.played.length}/${v.team.length}`,
+    inquisition: "Інквізиція",
   }[v.phase];
-  const notes = [];
-  if (v.phase === "vote" || v.phase === "mission") notes.push(`Команда: ${names(v, v.team)}`);
-  if (v.phase === "team" && v.lastVote) {
-    const yes = v.lastVote.votes.filter(Boolean).length;
-    notes.push(`Минуле голосування: 👍 ${yes} · 👎 ${v.lastVote.votes.length - yes}`);
-  }
+  let note = "";
   if (v.phase === "team" && v.lastInspect && v.lastInspect.round === v.round - 1 && !v.rejects)
-    notes.push(`🔍 ${esc(v.players[v.lastInspect.by].name)} перевірив(-ла): ${esc(v.players[v.lastInspect.target].name)}`);
-  return `<div class="big">${title}</div>${notes.map((t) => `<div class="evt">${t}</div>`).join("")}`;
+    note = `${esc(v.players[v.lastInspect.by].name)} перевірив(-ла): ${esc(v.players[v.lastInspect.target].name)}`;
+  return `<div class="phase"><div class="head">${title}</div>${note ? `<div>${note}</div>` : ""}</div>`;
 }
 
 function panelHtml(v) {
@@ -271,63 +326,65 @@ function panelHtml(v) {
     const waiting = v.players.filter((p) => !v.ready.includes(p.i)).map((p) => p.i);
     return done
       ? `<div class="msg">Чекаємо: ${names(v, waiting)}</div>`
-      : `<div class="msg">Затисни «Моя роль» так, щоб ніхто не бачив</div><button id="ready">Роль запамʼятовано</button>`;
+      : `<div class="msg">Затисни «Моя роль», щоб ніхто не бачив</div><button id="ready">Роль запамʼятовано</button>`;
   }
   if (v.phase === "team") {
     return lead
-      ? `<div class="msg">Ти лідер: торкнись <b>${size}</b> гравців за столом</div><button id="propose" ${v.team.length === size ? "" : "disabled"}>На голосування (${v.team.length}/${size})</button>`
+      ? `<div class="msg">Ти лідер: обери <b>${size}</b> гравців</div><button id="propose" ${v.team.length === size ? "" : "disabled"}>На голосування ${v.team.length}/${size}</button>`
       : `<div class="msg">Обговорюйте! Команду обирає <b>${L}</b></div>`;
   }
   if (v.phase === "vote") {
-    const waiting = v.players.filter((p) => !v.voted.includes(p.i)).map((p) => p.i);
-    return `<div class="msg">${v.myVote === null ? "Твій голос? Його побачать усі, коли проголосують усі." : `Чекаємо: ${names(v, waiting)}`}</div>
-      <div class="row"><button class="choice ${v.myVote === true ? "on" : ""}" data-vote="1">👍 За</button><button class="choice ${v.myVote === false ? "on" : ""}" data-vote="0">👎 Проти</button></div>`;
+    return `<div class="msg">${v.myVote === null ? "Твій голос за цю команду?" : "Голос прийнято. Чекаємо на решту."}</div>
+      <div class="row ${v.myVote === null ? "" : "dim"}"><button class="plate ${v.myVote === true ? "on" : ""}" data-vote="1">${ICON.yes}За</button><button class="plate ${v.myVote === false ? "on" : ""}" data-vote="0">${ICON.no}Проти</button></div>`;
   }
   if (v.phase === "mission") {
     if (!v.team.includes(v.me)) return `<div class="msg">Команда на місії. Чекаємо…</div>`;
     if (v.myPlayed) return `<div class="msg">Карту зіграно. Чекаємо на решту.</div>`;
     return `<div class="msg">Ти на місії. Обери карту, щоб ніхто не бачив.</div>
-      <div class="row"><button class="choice ${choice === false ? "on" : ""}" data-card="0">✓ Успіх</button><button class="choice ${choice === true ? "on" : ""}" data-card="1">✕ Провал</button></div>
+      <div class="row"><button class="mcard ${choice === false ? "on" : ""}" data-card="0">${ICON.ok}Успіх</button><button class="mcard ${choice === true ? "on" : ""}" data-card="1">${ICON.fail}Провал</button></div>
       <button id="play" ${choice === null ? "disabled" : ""}>Зіграти карту</button>`;
   }
   return v.me === v.inq.holder
-    ? `<div class="msg">Ти Інквізитор: торкнись гравця, чию сторону хочеш дізнатись</div>`
+    ? `<div class="msg">Ти Інквізитор: обери, чию сторону дізнатись</div>`
     : `<div class="msg">Інквізитор <b>${esc(v.players[v.inq.holder].name)}</b> обирає, кого перевірити</div>`;
 }
 
-function seatHtml(v, p) {
-  const n = v.players.length;
-  const pos = seatPos((p.i - v.me + n) % n, n);
+function tileHtml(v, p) {
   const inTeam = v.phase !== "inquisition" && v.team.includes(p.i);
-  const can = (v.phase === "team" && v.me === v.leader) || (v.phase === "inquisition" && v.me === v.inq.holder && v.inq.targets.includes(p.i));
-  let badge = "";
-  if (v.phase === "roles" && v.ready.includes(p.i)) badge = "✅";
-  else if (v.phase === "vote") badge = v.voted.includes(p.i) ? "🗳️" : "";
-  else if (v.phase === "mission") badge = v.played.includes(p.i) ? "🂠" : "";
-  else if (v.phase === "team" && v.lastVote) badge = v.lastVote.votes[p.i] ? "👍" : "👎";
-  if (v.phase === "mission" && v.lastVote && !badge) badge = v.lastVote.votes[p.i] ? "👍" : "👎";
-  const left = `${p.i === v.leader && v.phase !== "roles" ? "👑" : ""}${v.inq && v.inq.holder === p.i && v.phase !== "roles" ? "🔍" : ""}`;
-  return `<div class="seat ${p.i === v.me ? "me" : ""} ${inTeam ? "in" : ""} ${can ? "can" : ""}" data-i="${p.i}" ${can ? `role="button" tabindex="0" aria-pressed="${inTeam}"` : ""} style="left:${pos.x}%;top:${pos.y}%">
-    ${left ? `<span class="bdg l">${left}</span>` : ""}${badge ? `<span class="bdg">${badge}</span>` : ""}
-    ${avatar(p, n > 7 ? 42 : 48)}<div class="nm">${esc(p.name)}</div></div>`;
+  const picking = v.phase === "inquisition" && v.me === v.inq.holder;
+  const can = (v.phase === "team" && v.me === v.leader) || (picking && v.inq.targets.includes(p.i));
+  const off = picking && !can && p.i !== v.me;
+  const tags = [];
+  const marks = [];
+  const tag = (text, cls = "") => tags.push(`<span class="tag ${cls}">${text}</span>`);
+  if (v.phase !== "roles") {
+    if (p.i === v.leader) marks.push('<span title="лідер">👑</span>');
+    if (v.inq && v.inq.holder === p.i) marks.push('<span title="інквізитор">🔍</span>');
+  }
+  if (v.phase === "roles" && v.ready.includes(p.i)) tag("готово", "yes");
+  if (v.phase === "vote" && v.voted.includes(p.i)) tag("голос є");
+  if (v.phase === "mission" && v.played.includes(p.i)) tag("карта є");
+  if ((v.phase === "team" || v.phase === "mission") && v.lastVote) v.lastVote.votes[p.i] ? tag("за", "yes") : tag("проти", "no");
+  return `<div class="tile ${p.i === v.me ? "me" : ""} ${inTeam ? "in" : ""} ${can ? "can" : ""} ${off ? "off" : ""}" data-i="${p.i}" ${can ? `role="button" tabindex="0" aria-pressed="${inTeam}"` : ""}>
+    ${avatar(p, 46)}<div class="who"><div class="nm">${esc(p.name)}</div><div class="tags">${tags.join("")}</div></div>${marks.length ? `<div class="marks">${marks.join("")}</div>` : ""}</div>`;
 }
 
 function game(v) {
   if (choiceTurn !== v.turn) { choice = null; choiceTurn = v.turn; }
-  const n = v.players.length;
+  const scroll = $(".grid") ? $(".grid").scrollTop : 0;
   app.className = "game";
   app.innerHTML = `
-    <div class="top"><span class="chip">${esc(v.code)}</span><span class="prog">шпигунів: ${v.spyCount}</span><button id="menu" aria-label="Меню">☰</button></div>
-    ${trackHtml(v)}
-    <div class="rej ${v.rejects === 4 ? "last" : ""}">${v.rejects === 4 ? "Остання спроба! Відмова = перемога шпигунів" : "Відхилені команди"} ${[0, 1, 2, 3, 4].map((i) => `<i class="${i < v.rejects ? "on" : ""}"></i>`).join("")}</div>
-    <div class="tablewrap ${n > 7 ? "many" : ""}">
-      <div class="felt">${feltHtml(v)}</div>
-      ${v.players.map((p) => seatHtml(v, p)).join("")}
+    <div class="top"><span class="chip">${esc(v.code)}</span><span class="prog">Шпигунів: ${v.spyCount}</span><button class="sec" id="menu" aria-label="Меню">☰</button></div>
+    <div class="board">${trackHtml(v)}
+      <div class="rej ${v.rejects === 4 ? "last" : ""}">${v.rejects === 4 ? "Остання спроба!" : "Спроба"} ${[0, 1, 2, 3, 4].map((i) => `<i class="${i < v.rejects ? "past" : i === v.rejects ? "now" : ""}">${i + 1}</i>`).join("")}</div>
     </div>
-    <div class="panel">${panelHtml(v)}
-      <button class="sec" id="peekbtn">👁 Моя роль (затисни)</button>
+    ${phaseHtml(v)}
+    <div class="grid">${v.players.map((p) => tileHtml(v, p)).join("")}</div>
+    <div class="actions">${panelHtml(v)}
+      <button id="peekbtn">Моя роль · затисни</button>
       <div class="err" id="err">${esc(error)}</div>
     </div>`;
+  $(".grid").scrollTop = scroll;
   bindGame(v);
 }
 
@@ -345,7 +402,7 @@ function bindGame(v) {
   }));
   const play = $("#play"); if (play) play.onclick = () => { const fail = choice; choice = null; act({ action: "play", fail, turn: v.turn }); };
 
-  app.querySelectorAll(".seat.can").forEach((el) => {
+  app.querySelectorAll(".tile.can").forEach((el) => {
     const i = +el.dataset.i;
     const go = () => {
       haptic("selectionChanged");
@@ -367,17 +424,17 @@ function bindGame(v) {
   btn.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); showRole(); } });
 }
 
-// Роль видно лише поки палець на кнопці. Обидві ролі виглядають однаково здалеку.
+// Роль видно лише поки палець на кнопці.
 function showRole() {
   if (holding || !view || view.status !== "playing") return;
   holding = true;
   const v = view, r = v.role;
-  const face = (i, note) => `<div>${avatar(v.players[i], 56)}<b>${esc(v.players[i].name)}</b>${note ? `<span>${note}</span>` : ""}</div>`;
+  const face = (i, note) => `<div>${avatar(v.players[i], 68)}<span>${esc(v.players[i].name)}</span>${note ? `<span class="tag ${note === "шпигун" ? "no" : "yes"}">${note}</span>` : ""}</div>`;
   peek.innerHTML = `<div class="overlay">
-    <div class="who">${r.spy ? "🕵️ Ти шпигун" : "✊ Ти з Опору"}</div>
-    <div>${r.spy ? "Інші шпигуни:" : "Вирахуй шпигунів і проведи 3 успішні місії"}</div>
-    ${r.spy ? `<div class="faces">${r.spies.map((i) => face(i)).join("")}</div>` : ""}
-    ${r.known.length ? `<div>🔍 Ти перевірив(-ла):</div><div class="faces">${r.known.map((k) => face(k.i, k.spy ? "шпигун" : "Опір")).join("")}</div>` : ""}
+    <div class="rcard ${r.spy ? "spy" : ""}"><div>${r.spy ? ICON.eye : ICON.fist}<div class="head">${r.spy ? "Шпигун" : "Опір"}</div>
+      <div>${r.spy ? "Зривай місії та не видай себе" : "Вирахуй шпигунів і проведи 3 місії"}</div></div></div>
+    ${r.spy ? `<h2>Інші шпигуни</h2><div class="faces">${r.spies.map((i) => face(i)).join("")}</div>` : ""}
+    ${r.known.length ? `<h2>Ти перевірив(-ла)</h2><div class="faces">${r.known.map((k) => face(k.i, k.spy ? "шпигун" : "опір")).join("")}</div>` : ""}
   </div>`;
 }
 function hideRole() {
@@ -401,64 +458,80 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && sheet.in
 function menu(v) {
   openSheet(`<div class="hint">Щоб повернутися, відкрий гру знову або введи код ${esc(v.code)} на цьому ж телефоні.</div>
     <button class="sec" id="quit">Вийти на головну</button>
-    ${v.host ? '<button id="again" style="background:var(--bad);color:#fff">Перервати гру й почати заново</button>' : ""}`);
+    ${v.host ? '<button class="danger" id="again">Перервати гру й почати заново</button>' : ""}`);
   sheet.querySelector("#quit").onclick = () => reset();
   const again = sheet.querySelector("#again");
   if (again) again.onclick = () => { sheet.innerHTML = ""; act({ action: "restart" }); };
 }
 
 function confirmInspect(v, i) {
-  openSheet(`<div style="display:flex;align-items:center;gap:12px">${avatar(v.players[i], 44)}<b>Перевірити гравця ${esc(v.players[i].name)}? Жетон перейде до нього.</b></div><button id="yes">Перевірити</button>`);
+  openSheet(`<div style="display:flex;align-items:center;gap:12px">${avatar(v.players[i], 56)}<b>Перевірити гравця ${esc(v.players[i].name)}? Жетон перейде до нього.</b></div><button id="yes">Перевірити</button>`);
   sheet.querySelector("#yes").onclick = () => { sheet.innerHTML = ""; act({ action: "inspect", target: i }, () => showInspection(i)); };
 }
 
 function showInspection(i) {
   const k = view.role.known.find((x) => x.i === i);
   if (!k) return;
-  result.innerHTML = `<div class="overlay"><div>Тільки для тебе</div>${avatar(view.players[i], 72)}
-    <div class="who">${esc(view.players[i].name)}: ${k.spy ? "🕵️ шпигун" : "✊ з Опору"}</div>
-    <div>Можеш розповісти що завгодно, навіть неправду.</div><button id="ok">Сховати</button></div>`;
+  showOverlay(`<h2>Тільки для тебе</h2>${avatar(view.players[i], 96)}
+    <div class="big">${esc(view.players[i].name)}</div>
+    <div class="rcard ${k.spy ? "spy" : ""}"><div>${k.spy ? ICON.eye : ICON.fist}<div class="head">${k.spy ? "Шпигун" : "Опір"}</div></div></div>
+    <div class="hint">Можеш розповісти що завгодно, навіть неправду.</div><button id="ok">Сховати</button>`);
+}
+
+function showOverlay(html) {
+  result.innerHTML = `<div class="overlay">${html}</div>`;
   result.querySelector("#ok").onclick = () => { result.innerHTML = ""; lastRendered = ""; render(); };
+}
+
+const unseen = (key, id) => store(key) !== id && (store(key, id), true);
+
+// Голоси відкриваються всім одночасно.
+function maybeShowVote(v) {
+  const l = v.lastVote;
+  if (!l || result.innerHTML || !unseen("r-seen-vote", `${v.code}-${v.gid}-${l.turn}`)) return;
+  const column = (yes) => {
+    const list = v.players.filter((p) => l.votes[p.i] === yes);
+    return `<div><h2>${yes ? "За" : "Проти"} · ${list.length}</h2>${list.map((p) => `<p>${esc(p.name)}</p>`).join("")}</div>`;
+  };
+  showOverlay(`<div class="big ${l.approved ? "yes" : "no"}">Команду ${l.approved ? "схвалено" : "відхилено"}</div>
+    <div class="hint">${names(v, l.team)}</div>
+    <div class="cols">${column(true)}${column(false)}</div>
+    <button id="ok">Далі</button>`);
+  haptic("notificationOccurred", l.approved ? "success" : "warning");
 }
 
 // Карти місії відкриваються по одній на всіх екранах.
 function maybeShowMission(v) {
   const m = v.lastMission;
-  if (!m || result.innerHTML) return;
-  const id = `${v.code}-${v.gid}-${m.round}`;
-  if (store("r-seen") === id) return;
-  store("r-seen", id);
+  if (!m || result.innerHTML || !unseen("r-seen", `${v.code}-${v.gid}-${m.round}`)) return;
   const step = 0.7;
-  result.innerHTML = `<div class="overlay"><div class="who">Місія ${m.round + 1}</div>
-    <div class="mcards">${m.cards.map((f, i) => `<div class="mc ${f ? "bad" : ""}" style="animation-delay:${0.6 + i * step}s"><span>${f ? "✕" : "✓"}</span>${f ? "Провал" : "Успіх"}</div>`).join("")}</div>
+  showOverlay(`<div class="big">Місія ${m.round + 1}</div>
+    <div class="mcards">${m.cards.map((f, i) => `<div class="mc ${f ? "bad" : ""}" style="animation-delay:${0.6 + i * step}s">${f ? ICON.fail : ICON.ok}${f ? "Провал" : "Успіх"}</div>`).join("")}</div>
     <div class="late" style="animation-delay:${0.9 + m.cards.length * step}s">
-      <div class="who">${m.failed ? "💥 Місію провалено" : "🎉 Місію виконано"}</div>
-      <div>Провалів: ${m.fails}${m.need > 1 ? " (треба 2, щоб провалити)" : ""}</div>
-      <button id="ok" style="margin-top:14px;min-width:180px">Далі</button></div></div>`;
+      <div class="big ${m.failed ? "no" : "yes"}">${m.failed ? "Місію провалено" : "Місію виконано"}</div>
+      <p>Провалів: ${m.fails}${m.need > 1 ? " (треба 2, щоб провалити)" : ""}</p>
+      <button id="ok">Далі</button></div>`);
   haptic("notificationOccurred", m.failed ? "error" : "success");
-  result.querySelector("#ok").onclick = () => { result.innerHTML = ""; lastRendered = ""; render(); };
 }
 
 // ---------- кінець ----------
 function finished(v) {
   const spies = v.winner === "spies";
-  const yes = v.lastVote ? v.lastVote.votes.filter(Boolean).length : 0;
-  app.className = "game";
+  app.className = "";
   app.innerHTML = `
-    <div style="padding:24px 16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;flex:1">
-      <h1 class="center">${spies ? "🕵️ Перемогли шпигуни" : "✊ Переміг Опір"}</h1>
-      ${trackHtml(v)}
-      ${v.reason === "votes" ? `<div class="center">Пʼять команд поспіль відхилено. Останнє голосування: 👍 ${yes} · 👎 ${v.players.length - yes}</div>` : ""}
-      ${v.revealed
-        ? `<div class="plist" style="color:var(--text)">${v.players.map((p) => `<div class="pl">${avatar(p, 36)}<span class="nm">${esc(p.name)}</span><b>${v.spies.includes(p.i) ? "🕵️ шпигун" : "✊ Опір"}</b></div>`).join("")}</div>`
-        : `<div class="center">Ролі ще приховані. Обговоріть, хто є хто.</div>`}
-      <div class="spacer"></div>
-      ${v.host
-        ? `${v.revealed ? "" : '<button id="reveal">Розкрити ролі всім</button>'}<button id="again">Нова гра</button>`
-        : '<div class="center">Хост може розкрити ролі та почати нову гру</div>'}
-      <div class="err" id="err">${esc(error)}</div>
-      <button class="sec" id="quit">Вийти</button>
-    </div>`;
+    <div class="hazard"></div>
+    <h1 class="center" style="color:var(--${spies ? "red" : "blue"})">${spies ? "Перемогли шпигуни" : "Переміг Опір"}</h1>
+    <div class="board">${trackHtml(v)}</div>
+    ${v.reason === "votes" ? `<div class="center">Пʼять команд поспіль відхилено</div>` : ""}
+    ${v.revealed
+      ? `<div class="plist">${v.players.map((p) => `<div class="pl" style="border-left-color:var(--${v.spies.includes(p.i) ? "red" : "blue"})">${avatar(p, 46)}<span class="nm">${esc(p.name)}</span><span class="tag ${v.spies.includes(p.i) ? "no" : "yes"}" style="font-size:14px;padding:7px 9px">${v.spies.includes(p.i) ? "шпигун" : "опір"}</span></div>`).join("")}</div>`
+      : `<div class="hint center">Ролі ще приховані. Обговоріть, хто є хто.</div>`}
+    <div class="spacer"></div>
+    ${v.host
+      ? `${v.revealed ? "" : '<button id="reveal">Розкрити ролі всім</button>'}<button id="again" class="${v.revealed ? "" : "sec"}">Нова гра</button>`
+      : '<div class="center">Хост може розкрити ролі та почати нову гру</div>'}
+    <div class="err" id="err">${esc(error)}</div>
+    <button class="sec" id="quit">Вийти</button>`;
   $("#quit").onclick = () => reset();
   if (v.host) {
     const rev = $("#reveal"); if (rev) rev.onclick = () => act({ action: "reveal" });
@@ -469,7 +542,7 @@ function finished(v) {
 // ---------- оновлення ----------
 function render() {
   if (!view || holding) return;
-  if (view.status !== "lobby") maybeShowMission(view);
+  if (view.status !== "lobby") { maybeShowVote(view); maybeShowMission(view); }
   const key = JSON.stringify([view, choice, error]);
   if (key === lastRendered) return;
   lastRendered = key;
