@@ -1,4 +1,5 @@
 const R = require("../lib/resistance");
+const rooms = require("../lib/rooms");
 const { UPSTASH_URL, UPSTASH_TOKEN } = require("../lib/config");
 
 const TTL = 60 * 60 * 24; // кімната живе добу
@@ -61,13 +62,16 @@ module.exports = async (req, res) => {
       for (;;) {
         const room = R.createRoom(R.newCode(), body.name, body.pid, body.photo);
         if (await redis("SET", key(room.code), JSON.stringify(room), "EX", TTL, "NX")) {
+          await rooms.beat("r", room.code, 1);
           return res.status(200).json({ view: R.view(room, body.pid) });
         }
       }
     }
     if (body.action !== "state" && !Object.hasOwn(ACTIONS, body.action)) throw new Error("Невідома дія");
     const code = String(body.code || "").trim().toUpperCase();
-    res.status(200).json({ view: await change(code, body) });
+    const view = await change(code, body);
+    await rooms.beat("r", code, body.action === "state" ? 0.1 : 1);
+    res.status(200).json({ view });
   } catch (e) {
     res.status(400).json({ error: e.message });
   }

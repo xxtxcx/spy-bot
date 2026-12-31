@@ -1,4 +1,5 @@
 const Q = require("../lib/quartets");
+const rooms = require("../lib/rooms");
 const { UPSTASH_URL, UPSTASH_TOKEN } = require("../lib/config");
 
 const TTL = 60 * 60 * 24; // кімната живе добу
@@ -38,6 +39,7 @@ module.exports = async (req, res) => {
       do { c = Q.newCode(); } while (await redis("EXISTS", key(c)));
       room = Q.createRoom(c, name, pid, photo, deck);
       await save(room);
+      await rooms.beat("q", c, 1);
     } else {
       room = await load(code);
       if (Q.deckName(room) !== (deck || "bible")) throw new Error("Ця кімната з іншої гри");
@@ -48,6 +50,7 @@ module.exports = async (req, res) => {
       else if (action === "give") Q.give(room, pid, +req.body.card, +req.body.to);
       else if (action !== "state") throw new Error("Невідома дія");
       if (action !== "state") await save(room);
+      await rooms.beat("q", code, action === "state" ? 0.1 : 1);
     }
     res.status(200).json({ view: Q.view(room, pid) });
   } catch (e) {
