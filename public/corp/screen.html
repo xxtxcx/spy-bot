@@ -2,37 +2,28 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<title>Різдвяний корпоратив</title>
+<title>New Year · Light Party</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="theme.css">
 <style>
 html,body{height:100%;overflow:hidden}
 body{display:grid;place-items:center}
 .decor{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.decor .fir{transition:width .8s ease,height .8s ease,opacity .8s ease}
-.v-music .decor .fir.tr,.v-profile .decor .fir.tr,.v-eyes .decor .fir.tr,.v-bid .decor .fir.tr{width:34vmin;height:34vmin}
-.v-music .decor .fir.br,.v-profile .decor .fir.br,.v-eyes .decor .fir.br,.v-bid .decor .fir.br{width:25vmin;height:25vmin}
-.v-music .decor .fir.tl,.v-profile .decor .fir.tl,.v-eyes .decor .fir.tl,.v-bid .decor .fir.tl{opacity:0}
-.v-music .decor .fir.left,.v-profile .decor .fir.left,.v-eyes .decor .fir.left,.v-bid .decor .fir.left{width:15vmin;height:15vmin}
-.v-scores .decor .fir.tr{width:32vmin;height:32vmin}
-.v-scores .decor .fir.br{width:25vmin;height:25vmin}
-.v-scores .decor .fir.tl{opacity:0}
-.v-scores .decor .fir.left{width:15vmin;height:15vmin}
+.decor .garland{opacity:.95}
+.v-profile .decor .garland,.v-eyes .decor .garland,.v-bid .decor .garland,.v-music .decor .garland,.v-scores .decor .garland{height:5vh;opacity:.55}
 
 .stage{position:relative;z-index:2;width:min(100vw,177.78vh);aspect-ratio:16/9;container-type:size;cursor:none}
 .layer{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;display:flex;flex-direction:column}
 .layer.on{opacity:1;visibility:visible;transition:opacity .5s}
-.g{color:var(--green-hi)}
+.g{color:var(--accent-hi)}
 
 /* афіша */
-.ttl{padding:8cqh 8cqh 4cqh 11cqh}
-.ttl h1{font-size:19cqh;line-height:.98}
-.ttl .sub{font-size:7.6cqh;margin-top:2.6cqh}
-.ttl .info{display:flex;gap:7cqh;margin-top:6cqh}
-.ttl .info .label{font-size:2.4cqh;margin-bottom:.6cqh}
-.ttl .info .val{font-size:4cqh}
-.ttl .rule{width:122cqh;height:.35cqh;background:var(--line);margin-top:auto}
-.ttl .date{font-size:17cqh;margin-top:2cqh;line-height:1.05}
+.ttl{justify-content:center;align-items:center}
+.ttl .lockup{display:flex;flex-direction:column;align-items:stretch}
+.ttl .top{display:flex;justify-content:space-between;font-size:12cqh}
+.ttl h1{font-size:40cqh;line-height:.95;white-space:nowrap;text-align:center}
+.ttl .when{position:absolute;bottom:4cqh;font:500 12cqh var(--hand);color:#fff;text-shadow:0 .4cqh 2cqh rgba(0,0,0,.6)}
+.ttl .when.date{left:7cqh}.ttl .when.time{right:9cqh}
 
 /* профіль */
 .pr{padding:4cqh 8cqh 2.6cqh 10cqh}
@@ -101,22 +92,22 @@ body{display:grid;place-items:center}
 .chip{height:5.6cqh;min-width:0;display:flex;align-items:center;gap:1cqh;padding:0 1.6cqh;border-radius:3cqh;background:var(--card2);font-size:2.5cqh;transition:background .4s}
 .chip .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip .s{flex:none;font-weight:500;font-size:2.9cqh;font-variant-numeric:tabular-nums}
-.chip .d{flex:none;font-weight:600;color:var(--green-hi)}
-.chip.got{background:var(--green)}
+.chip .d{flex:none;font-weight:600;color:var(--accent-hi)}
+.chip.got{background:var(--accent)}
 .chip.got .d{color:var(--ink)}
 .chip.pop{animation:pop .9s ease-out}
 
 .toasts{position:absolute;left:0;right:0;bottom:17cqh;display:flex;justify-content:center;flex-wrap:wrap;gap:3cqh;z-index:5;pointer-events:none}
-.toast{padding:1.4cqh 4cqh 2cqh;border-radius:3cqh;background:rgba(30,28,27,.95);border:.35cqh solid var(--green-hi);text-align:center;box-shadow:0 2cqh 6cqh rgba(0,0,0,.6);animation:toast 3s ease forwards}
-.toast b{display:block;font-style:italic;font-weight:300;font-size:14cqh;line-height:1.05;color:var(--green-hi);padding-right:.1em}
+.toast{padding:1.4cqh 4cqh 2cqh;border-radius:3cqh;background:rgba(42,12,13,.95);border:.35cqh solid var(--accent-hi);text-align:center;box-shadow:0 2cqh 6cqh rgba(0,0,0,.6);animation:toast 3s ease forwards}
+.toast b{display:block;font-family:var(--head);font-style:italic;font-weight:900;font-size:14cqh;line-height:1.05;color:var(--accent-hi);padding-right:.1em}
 .toast span{display:block;font-size:3.6cqh;white-space:nowrap}
 
 /* чиї це очі */
 .ey .head{height:11cqh}
 .ey .head .display{font-size:8.6cqh;line-height:1.15}
-.ey .head .label{font-size:3.4cqh;color:var(--green-hi);font-weight:500}
+.ey .head .label{font-size:3.4cqh;color:var(--accent-hi);font-weight:500}
 .eyesbox{flex:1;min-height:0;position:relative}
-.photos{position:absolute;left:112cqh;bottom:7cqh;font:400 2.3cqh var(--font);color:var(--muted);background:var(--card);border:.2cqh solid var(--hair);border-radius:3cqh;padding:1cqh 2.4cqh;cursor:pointer}
+.photos{position:absolute;left:50%;transform:translateX(-50%);bottom:5cqh;font:400 2.3cqh var(--font);color:var(--muted);background:var(--card);border:.2cqh solid var(--hair);border-radius:3cqh;padding:1cqh 2.4cqh;cursor:pointer}
 .photos:hover{color:var(--ink);background:var(--card2)}
 
 /* вірю — не вірю */
@@ -124,15 +115,15 @@ body{display:grid;place-items:center}
 .bidbox{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh;text-align:center;padding:0 6cqh}
 .bidbox .cat{font-size:9.5cqh;line-height:1.1;animation:pop .9s ease-out}
 .bidbox .who{font-size:5cqh}
-.bidbox .num{font-size:24cqh;line-height:1;color:var(--green-hi);font-variant-numeric:tabular-nums}
+.bidbox .num{font-size:24cqh;line-height:1;color:var(--accent-hi);font-variant-numeric:tabular-nums}
 .bidbox .sub{font-size:3.6cqh;color:var(--muted)}
 .bidbox .time{font-size:20cqh;line-height:1;font-variant-numeric:tabular-nums}
 .bidbox .time.low{color:var(--bad)}
-.bidbox .verdict{font-size:13cqh;line-height:1.1;color:var(--green-hi);animation:pop 1s ease-out}
+.bidbox .verdict{font-size:13cqh;line-height:1.1;color:var(--accent-hi);animation:pop 1s ease-out}
 .bidbox .verdict.bad{color:var(--bad)}
 .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2cqh;max-width:120cqh}
 .dots i{width:4.4cqh;height:4.4cqh;border-radius:50%;border:.35cqh solid var(--muted)}
-.dots i.on{background:var(--green-hi);border-color:var(--green-hi)}
+.dots i.on{background:var(--accent-hi);border-color:var(--accent-hi)}
 .dots.many i{width:2cqh;height:2cqh}
 
 /* рахунок */
@@ -143,11 +134,11 @@ body{display:grid;place-items:center}
 .tr{position:absolute;display:flex;align-items:center;gap:2.4cqh;transition:left 1s cubic-bezier(.4,.1,.2,1),top 1s cubic-bezier(.4,.1,.2,1);padding-bottom:.4cqh}
 .tr::before,.tr::after{content:"";position:absolute;left:0;bottom:0;height:.3cqh}
 .tr::before{right:0;background:var(--hair)}
-.tr::after{width:var(--w,0%);height:.7cqh;bottom:-.2cqh;background:var(--green-hi);border-radius:1cqh;transition:width 1.2s cubic-bezier(.3,.7,.2,1)}
+.tr::after{width:var(--w,0%);height:.7cqh;bottom:-.2cqh;background:var(--accent-hi);border-radius:1cqh;transition:width 1.2s cubic-bezier(.3,.7,.2,1)}
 .tr .rk{flex:none;width:8cqh;font-size:6.4cqh;color:var(--muted);line-height:1.1}
 .tr .n{flex:1;min-width:0;font-size:5cqh;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr .s{flex:none;font-size:8cqh;line-height:1.1;font-variant-numeric:tabular-nums;padding-right:.12em}
-.tr.top .rk,.tr.top .s{color:var(--green-hi)}
+.tr.top .rk,.tr.top .s{color:var(--accent-hi)}
 .board.two .tr .n{font-size:4cqh}
 .board.two .tr .s{font-size:7cqh}
 
@@ -156,28 +147,28 @@ body{display:grid;place-items:center}
 .mubox{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3cqh;padding-bottom:2cqh}
 .mubox div{width:36cqh;padding:2cqh 1.6cqh;border-radius:3cqh;background:var(--card2);text-align:center}
 .mubox span{display:block;font-size:3.6cqh;line-height:1.2;overflow-wrap:anywhere}
-.mubox b{display:block;font-style:italic;font-weight:300;font-size:11cqh;line-height:1.15;color:var(--green-hi);font-variant-numeric:tabular-nums}
+.mubox b{display:block;font-family:var(--head);font-style:italic;font-weight:900;font-size:11cqh;line-height:1.15;color:var(--accent-hi);font-variant-numeric:tabular-nums}
 .mubox i{display:block;font-style:normal;font-size:2.6cqh;color:var(--muted)}
 .mubox .pop{animation:pop .9s ease-out}
 
 /* фінал: спільний рахунок і вірш */
 .fin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.fin .lead{position:absolute;left:0;right:0;top:7cqh;text-align:center;font-size:6cqh;color:var(--muted)}
+.fin .lead{position:absolute;left:0;right:0;top:7cqh;text-align:center;font-size:6cqh;color:var(--ink)}
 .fin .total{position:absolute;left:0;right:0;top:17cqh;text-align:center;font-size:32cqh;line-height:1.1;font-variant-numeric:tabular-nums;transition:top 1.2s cubic-bezier(.5,0,.2,1),font-size 1.2s cubic-bezier(.5,0,.2,1),color .4s;text-shadow:0 0 0 transparent}
-.fin .total.done{color:var(--green-hi);animation:boom 1.1s cubic-bezier(.2,1.4,.4,1);text-shadow:0 0 6cqh rgba(165,208,90,.55)}
+.fin .total.done{color:var(--accent-hi);animation:boom 1.1s cubic-bezier(.2,1.4,.4,1);text-shadow:0 0 6cqh rgba(255,210,90,.55)}
 .fin .total.up{top:11cqh;font-size:24cqh}
 .fin .chips{position:absolute;left:10cqh;right:10cqh;bottom:7cqh;display:flex;flex-wrap:wrap;justify-content:center;gap:2cqh;transition:opacity .8s,transform .8s}
 .fin .chips div{width:24cqh;padding:1.2cqh 1.4cqh;border-radius:2cqh;background:var(--card2);text-align:center;animation:rise .5s ease-out backwards;transition:background .4s,opacity .8s}
 .fin .chips span{display:block;font-size:2.6cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fin .chips b{display:block;font-style:italic;font-weight:300;font-size:6cqh;line-height:1.1}
-.fin .chips .fire{background:var(--green);animation:pop .6s ease-out}
+.fin .chips b{display:block;font-family:var(--head);font-style:italic;font-weight:900;font-size:6cqh;line-height:1.1}
+.fin .chips .fire{background:var(--accent);animation:pop .6s ease-out}
 .fin .chips .sent{opacity:.45}
 .fin .chips.gone{opacity:0;transform:translateY(5cqh)}
 .fin .cap{position:absolute;left:16cqh;right:16cqh;top:46cqh;text-align:center;opacity:0;transform:translateY(3cqh);transition:opacity 1.4s,transform 1.4s}
 .fin .cap.on{opacity:1;transform:none}
-.fin .verse{font-size:8cqh;line-height:1.3}
+.fin .verse{font-size:8cqh;line-height:1.2;text-transform:none;-webkit-text-stroke:.07em var(--red)}
 .fin .rule{width:60cqh;height:.35cqh;background:var(--line);margin:3.5cqh auto 2.5cqh}
-.fin .ref{font-size:5cqh;color:var(--green-hi)}
+.fin .ref{font-size:5cqh;color:var(--accent-hi)}
 @keyframes boom{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
 
 .wait{position:absolute;inset:0;display:grid;place-items:center;font-size:8cqh;color:var(--muted)}
@@ -199,14 +190,12 @@ body{display:grid;place-items:center}
 <div class="decor" id="decor" aria-hidden="true"></div>
 <main class="stage">
   <section class="layer ttl" id="Ltitle">
-    <h1 class="display">Різдвяний<br>корпоратив</h1>
-    <div class="display sub">Команда лідерів</div>
-    <div class="info">
-      <div><div class="label">Місце</div><div class="val">D.Cafe</div></div>
-      <div><div class="label">Початок</div><div class="val">19:30</div></div>
+    <div class="lockup">
+      <div class="top"><span class="display">Light</span><span class="display">Party</span></div>
+      <h1 class="display">New Year</h1>
     </div>
-    <div class="rule"></div>
-    <div class="display date">28 грудня</div>
+    <div class="when date">31/12</div>
+    <div class="when time">22:00</div>
     <button class="photos" id="photos" type="button" hidden>Фото (0)</button>
   </section>
 
@@ -281,18 +270,18 @@ body{display:grid;place-items:center}
     </div>
   </section>
 
-  <div class="wait display" id="wait">Різдвяний корпоратив…</div>
+  <div class="wait display" id="wait">New Year…</div>
 </main>
 <div class="off" id="off">Немає зв'язку</div>
 <button class="snd" id="snd" aria-label="Увімкнути звук"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg></button>
-<script src="fir.js"></script>
+<script src="lights.js"></script>
 <script src="eyes.js"></script>
 <script>
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-if(window.Fir)Fir.decorate($('decor'));
+if(window.Lights)Lights.decorate($('decor'));
 
 var state=null,view='',busy=false,fails=0,sound=false,ac=null;
 var seen={num:null,open:false,hints:0,awarded:{}};
@@ -487,7 +476,7 @@ function scores(){
 
 /* ---- фінал: бали всіх команд злітаються в один рахунок, салют і вірш ---- */
 var fin={timers:[],raf:0,sum:null,parts:[],got:0,shown:0};
-var COLORS=['#a5d05a','#d8f09a','#ffd76a','#ffffff'];
+var COLORS=['#ffd25a','#fff6e9','#ff4a3d','#3fc1c9'];
 function later(fn,ms){fin.timers.push(setTimeout(fn,ms))}
 function sum(){return state.totals.reduce(function(a,b){return a+b},0)}
 function stopFinal(){fin.timers.forEach(clearTimeout);fin.timers=[];cancelAnimationFrame(fin.raf);fin.parts=[];fin.sum=null}

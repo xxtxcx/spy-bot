@@ -28,30 +28,30 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 
 /* поточний профіль */
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.now{font-style:italic;font-weight:300;font-size:30px;line-height:1;color:var(--green-hi);font-variant-numeric:tabular-nums}
+.now{font-family:var(--head);font-style:italic;font-weight:900;font-size:30px;line-height:1;color:var(--accent-hi);font-variant-numeric:tabular-nums}
 .name{font-size:38px;overflow-wrap:anywhere}
 .headline{font-size:14px}
 .ref{font-size:13px}
 .flag{font-size:13px;color:var(--muted)}
-.flag.open{color:var(--green-hi)}
+.flag.open{color:var(--accent-hi)}
 .h{display:flex;gap:10px;border-top:1px solid var(--hair);padding-top:10px;color:var(--muted)}
-.h .p{flex:none;width:44px;font-style:italic;font-weight:300;font-size:17px;font-variant-numeric:tabular-nums}
+.h .p{flex:none;width:44px;font-family:var(--head);font-style:italic;font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}
 .h .tx{flex:1}
 .h.shown{color:var(--ink)}
-.h.shown .p{color:var(--green-hi)}
-.h small{display:block;font-size:11px;color:var(--green-hi)}
+.h.shown .p{color:var(--accent-hi)}
+.h small{display:block;font-size:11px;color:var(--accent-hi)}
 
 /* столи на вкладці гри */
 .tables{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tables button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:8px}
 .tables b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .tables span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.tables button.on{background:var(--green);border-color:var(--green-hi)}
+.tables button.on{background:var(--accent);border-color:var(--accent-hi)}
 .tables button.on span{color:var(--ink);font-weight:600}
 
 /* вірю — не вірю */
 .cat{font-size:28px;line-height:1.1;overflow-wrap:anywhere}
-.big{font-size:64px;line-height:1;text-align:center;font-variant-numeric:tabular-nums;color:var(--green-hi)}
+.big{font-size:64px;line-height:1;text-align:center;font-variant-numeric:tabular-nums;color:var(--accent-hi)}
 .big.bad{color:var(--bad)}
 .center{text-align:center}
 
@@ -63,7 +63,7 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .item .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .item b{font-weight:600}
 .item small{font-size:12px;color:var(--muted);font-weight:400}
-.item .mark{flex:none;font-size:12px;color:var(--green-hi)}
+.item .mark{flex:none;font-size:12px;color:var(--accent-hi)}
 .item.cur{border-color:var(--line)}
 .item.done .t{opacity:.55}
 
@@ -84,7 +84,7 @@ input.in{font:inherit;background:var(--card2);color:var(--ink);border:1px solid 
 /* головна кнопка під великим пальцем і вкладки */
 .dock{position:fixed;z-index:3;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));padding:18px 14px 10px;background:linear-gradient(transparent,var(--bg) 45%);display:none}
 .dock.on{display:block}
-.dock button{display:block;width:100%;max-width:492px;margin:0 auto;font-size:19px;font-weight:600;padding:17px 12px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dock button{display:block;width:100%;max-width:492px;margin:0 auto;font:italic 900 24px/1.1 var(--head);text-transform:uppercase;padding:16px 12px;background:var(--red);color:#fff;border-color:var(--ink)}
 .dock button:disabled{opacity:.7}
 nav{position:fixed;z-index:3;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:flex;gap:2px;background:var(--bg);border-top:1px solid var(--hair)}
 nav button{flex:1;min-width:0;background:none;border-color:transparent;font-size:11px;padding:5px 0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -92,7 +92,7 @@ nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width
 nav button.on{color:var(--ink);background:var(--card2)}
 .toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--bad);color:#2b1010;font-weight:600;padding:10px 16px;border-radius:12px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:92vw}
 .toast.on{opacity:1}
-.toast.good{background:var(--green-hi);color:#17240a}
+.toast.good{background:var(--accent-hi);color:#2a0c0d}
 </style>
 </head>
 <body class="guest">
@@ -102,6 +102,10 @@ nav button.on{color:var(--ink);background:var(--card2)}
   <div class="banner" id="banner">Ви ще не ведучий. Введіть пароль на вкладці «Ще».</div>
 
   <section class="page on" id="p-game">
+    <div class="card">
+      <h2>Скільки столів у залі</h2>
+      <div class="row stepper"><button id="less2" aria-label="Менше столів">−</button><div class="pt display" id="count2"></div><button id="more2" aria-label="Більше столів">+</button></div>
+    </div>
     <h2>Що на великому екрані</h2>
     <div class="seg" id="views"></div>
     <div class="card" id="prof"></div>
@@ -173,7 +177,7 @@ nav button.on{color:var(--ink);background:var(--card2)}
 (function(){
 'use strict';
 var tg=window.Telegram&&Telegram.WebApp;
-if(tg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#2b2928');tg.setBackgroundColor&&tg.setBackgroundColor('#2b2928')}catch(e){}}
+if(tg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#2a0c0d');tg.setBackgroundColor&&tg.setBackgroundColor('#2a0c0d')}catch(e){}}
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var API='/api/corp';
@@ -413,6 +417,9 @@ function rTables(){
   $('count').textContent=n;
   $('less').disabled=navPending>0||n<=2;
   $('more').disabled=navPending>0||n>=12;
+  $('count2').textContent=n;
+  $('less2').disabled=$('less').disabled;
+  $('more2').disabled=$('more').disabled;
   // не перемальовуємо, поки ведучий набирає назву
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tables')&&document.activeElement.tagName==='INPUT')return;
   $('tables').innerHTML=st.teams.map(function(name,i){
@@ -487,12 +494,14 @@ $('tables').addEventListener('change',function(e){
 });
 $('tables').addEventListener('keydown',function(e){if(e.key==='Enter')e.target.blur()});
 $('tables').addEventListener('focusout',function(){setTimeout(function(){if(host)rTables()},200)});
-on('less',function(){
+function fewer(){
   var n=st.teams.length-1;
   if(st.totals[n])ask('Прибрати «'+st.teams[n]+'» разом з його балами?',function(){post('count',{n:n})});
   else post('count',{n:n});
-});
-on('more',function(){post('count',{n:st.teams.length+1})});
+}
+function extra(){post('count',{n:st.teams.length+1})}
+on('less',fewer);on('less2',fewer);
+on('more',extra);on('more2',extra);
 on('copy',function(){
   var u=$('url');
   function old(){u.select();if(document.execCommand&&document.execCommand('copy'))toast('Скопійовано',true)}
