@@ -54,7 +54,10 @@
         }).then(function (b) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); });
       };
       return open('manifest.bin').then(function (buf) {
-        return Promise.all(JSON.parse(new TextDecoder().decode(buf)).map(function (p) {
+        var list = JSON.parse(new TextDecoder().decode(buf)), keep = new Set(list.map(function (p) { return norm(p.name); }));
+        // фото з сайту, яких у списку вже немає, прибираємо з браузера; додані вручну (sig «розмір:час») не чіпаємо
+        photos.forEach(function (r) { if (/^[0-9a-f]{16}$/.test(r.sig) && !keep.has(r.key)) remove(r.key); });
+        return Promise.all(list.map(function (p) {
           var id = norm(p.name), old = photos.get(id);
           if (old && old.sig === p.sig) return;
           return open(p.file).then(async function (jpg) {
