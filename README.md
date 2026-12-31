@@ -14,6 +14,13 @@
 Сторінка: `public/quartets.html?deck=general`, вебхук: `api/webhook-general.js`.
 Токен бота вписується в `lib/config.js` (`GENERAL_BOT_TOKEN`), потім: `node scripts/set-webhook-general.js`
 
+## Опір (The Resistance)
+
+Гра з прихованими ролями на 5–10 гравців у меню другого бота. Базові правила й жетон Інквізитора: розмови наживо, а ролі, голосування та карти місій у телефонах.
+
+- Сторінка `public/resistance.html`, правила в `lib/resistance.js`, API в `api/resistance.js`, кімнати в Upstash (`r:КОД`).
+- Порядок гравців у лобі має збігатися з тим, як сидять за столом: так передається лідерство.
+
 ## Запуск
 
 1. Створи безкоштовну базу Upstash Redis (console.upstash.com або Vercel → Storage → Upstash) і встав `REST URL` та `REST Token` у `lib/config.js` (потрібно тільки для Квартетів).

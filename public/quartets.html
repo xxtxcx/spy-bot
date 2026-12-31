@@ -153,7 +153,8 @@ function home(error) {
     <button id="create">Створити кімнату</button>
     <div class="hint" style="text-align:center">або</div>
     <div class="row"><input id="code" placeholder="Код кімнати" maxlength="4" autocapitalize="characters" autocomplete="off"><button id="join">Увійти</button></div>
-    <div class="err" id="err">${error ? esc(error) : ""}</div>`;
+    <div class="err" id="err">${error ? esc(error) : ""}</div>
+    ${DECK === "general" ? '<a class="back" href="/resistance.html">✊ Інша гра: Опір →</a>' : ""}`;
   const name = () => { const n = $("#name").value.trim(); if (!n) throw new Error("Введи імʼя"); store(NS + "name", n); return n; };
   const run = async (fn) => {
     try { $("#err").textContent = ""; view = await fn(); setCode(view.code); tick(true); } catch (e) { $("#err").textContent = e.message; }

@@ -2,6 +2,7 @@
 const { GENERAL_BOT_TOKEN: TOKEN, GENERAL_WEBHOOK_SECRET: SECRET } = require("../lib/config");
 
 const APP_URL = "https://spy-bot-two.vercel.app/quartets.html?deck=general";
+const RESISTANCE_URL = "https://spy-bot-two.vercel.app/resistance.html";
 
 async function tg(method, body) {
   const res = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
@@ -22,8 +23,8 @@ module.exports = async (req, res) => {
     if (msg) {
       await tg("sendMessage", {
         chat_id: msg.chat.id,
-        text: "🃏 Квартети: все на світі",
-        reply_markup: { inline_keyboard: [[{ text: "Грати", web_app: { url: APP_URL } }], [{ text: "🎄 Станції (ведучий)", web_app: { url: "https://spy-bot-two.vercel.app/stations/control.html" } }], [{ text: "💼 Корпоратив (ведучий)", web_app: { url: "https://spy-bot-two.vercel.app/corp/control.html" } }]] },
+        text: "🃏 Квартети: все на світі\n✊ Опір: 5–10 гравців",
+        reply_markup: { inline_keyboard: [[{ text: "🃏 Квартети", web_app: { url: APP_URL } }], [{ text: "✊ Опір", web_app: { url: RESISTANCE_URL } }], [{ text: "🎄 Станції (ведучий)", web_app: { url: "https://spy-bot-two.vercel.app/stations/control.html" } }], [{ text: "💼 Корпоратив (ведучий)", web_app: { url: "https://spy-bot-two.vercel.app/corp/control.html" } }]] },
       });
     }
   } catch (e) {
