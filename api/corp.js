@@ -10,6 +10,10 @@ const TTL = 60 * 60 * 24 * 7;
 
 const PEOPLE_KEY = "corp:people";
 
+// Ключ фото для повного посилання на екран. Репозиторій публічний, тому ключ лежить лише у Vercel,
+// і ведучий отримує його тільки коли пароль теж заданий там, а не взятий з lib/config.js.
+const SCREEN_KEY = process.env.STATIONS_PASSWORD ? (process.env.CORP_PHOTO_KEY || "").trim() : "";
+
 async function load() {
   const raw = await redis("GET", KEY);
   return raw ? JSON.parse(raw) : C.defaultState([]);
@@ -58,6 +62,7 @@ module.exports = async (req, res) => {
     const admin = st.admins.includes(uid);
     const out = Object.assign(C.publicState(st), { now: Date.now(), admin });
     if (admin) out.host = C.hostState(st);
+    if (admin && SCREEN_KEY) out.screenKey = SCREEN_KEY;
     res.status(200).json(out);
   } catch (e) {
     res.status(400).json({ error: e.message });

@@ -224,6 +224,7 @@ function post(action,extra){
 function take(j){
   st=j;host=j.admin&&j.host?j.host:null;
   if(j.now)skew=Math.max(skew,j.now-Date.now());
+  if(j.screenKey)$('url').value=location.origin+'/corp/screen.html#k='+j.screenKey;
   if(first){first=false;if(!host)go('more')}
 }
 function poll(){
